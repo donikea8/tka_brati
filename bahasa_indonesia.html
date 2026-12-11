@@ -180,7 +180,6 @@
 
   <!-- ==================== 2. LAYAR UTAMA PETA UJIAN ==================== -->
   <div id="exam-screen" class="hidden h-screen w-screen flex flex-col">
-    <!-- Top HUD -->
     <header class="h-16 px-3 sm:px-6 bg-white/95 backdrop-blur border-b border-slate-200 flex items-center justify-between gap-2 z-20 flex-shrink-0 shadow-sm">
       <div class="flex items-center gap-2.5 min-w-0">
         <div id="hud-avatar" class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-xl flex-shrink-0">🧭</div>
@@ -215,52 +214,57 @@
       </div>
     </header>
 
-    <!-- Kanvas Peta Interaktif -->
-    <main id="map-viewport" class="relative flex-1 overflow-hidden bg-[#eef6ff] map-grab">
+    <main id="map-viewport" class="relative flex-1 overflow-hidden bg-[#e0f2fe] map-grab">
       <div id="map-world" class="absolute top-0 left-0 origin-top-left will-change-transform" style="width: 1600px; height: 1100px;">
         <svg id="adventure-svg" viewBox="0 0 1600 1100" width="1600" height="1100" class="block">
           <defs>
-            <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#f0fdf4" />
-              <stop offset="50%" stop-color="#eff6ff" />
-              <stop offset="100%" stop-color="#fdf4ff" />
-            </linearGradient>
             <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
               <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.14"/>
             </filter>
           </defs>
 
-          <rect width="1600" height="1100" fill="url(#bgGrad)" />
-
-          <!-- Dekorasi Zona 5 Pulau Literasi -->
-          <g opacity="0.72">
-            <rect x="40" y="55" width="460" height="420" rx="48" fill="#dcfce7" stroke="#86efac" stroke-width="3" />
-            <text x="70" y="100" font-size="19" font-weight="800" fill="#166534">🌲 ZONA 1: HUTAN FABEL (1–6)</text>
-
-            <rect x="540" y="55" width="490" height="420" rx="48" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="3" />
-            <text x="570" y="100" font-size="19" font-weight="800" fill="#075985">📘 ZONA 2: LEMBAH INFORMASI (7–12)</text>
-
-            <rect x="1070" y="55" width="490" height="420" rx="48" fill="#fef3c7" stroke="#fcd34d" stroke-width="3" />
-            <text x="1100" y="100" font-size="19" font-weight="800" fill="#92400e">🎭 ZONA 3: PANGGUNG SASTRA (13–18)</text>
-
-            <rect x="850" y="535" width="710" height="510" rx="48" fill="#f3e8ff" stroke="#d8b4fe" stroke-width="3" />
-            <text x="885" y="585" font-size="19" font-weight="800" fill="#6b21a8">✍️ ZONA 4: TAMAN PUISI &amp; CERPEN (19–24)</text>
-
-            <rect x="40" y="535" width="770" height="510" rx="48" fill="#ffe4e6" stroke="#fda4af" stroke-width="3" />
-            <text x="75" y="585" font-size="19" font-weight="800" fill="#9f1239">🏆 ZONA 5: GERBANG CITA-CITA (25–30)</text>
+          <!-- Lautan Pastel Tenang -->
+          <rect width="1600" height="1100" fill="#e0f2fe" />
+          <g stroke="#bae6fd" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.85">
+            <path d="M 120 510 Q 145 495 170 510 T 220 510" />
+            <path d="M 520 515 Q 545 500 570 515 T 620 515" />
+            <path d="M 1030 495 Q 1055 480 1080 495 T 1130 495" />
+            <path d="M 790 960 Q 815 945 840 960 T 890 960" />
           </g>
 
-          <!-- Jalur Rute -->
+          <!-- Pulau 1: Hutan Fabel (1-6) -->
+          <path d="M 70 250 C 50 110, 170 55, 310 65 C 440 75, 495 150, 480 285 C 465 415, 355 470, 215 455 C 100 440, 85 370, 70 250 Z"
+                fill="#dcfce7" stroke="#86efac" stroke-width="5" filter="url(#softShadow)" />
+          <text x="275" y="105" text-anchor="middle" font-size="18" font-weight="800" fill="#166534">🌲 PULAU FABEL (1–6)</text>
+
+          <!-- Pulau 2: Lembah Informasi (7-12) -->
+          <path d="M 565 245 C 550 105, 675 55, 815 65 C 950 75, 1020 155, 1005 285 C 990 415, 880 465, 720 455 C 595 445, 575 365, 565 245 Z"
+                fill="#f0f9ff" stroke="#7dd3fc" stroke-width="5" filter="url(#softShadow)" />
+          <text x="785" y="105" text-anchor="middle" font-size="18" font-weight="800" fill="#075985">📘 PULAU INFORMASI (7–12)</text>
+
+          <!-- Pulau 3: Panggung Sastra (13-18) -->
+          <path d="M 1095 250 C 1080 105, 1210 55, 1365 65 C 1495 75, 1555 160, 1540 295 C 1525 420, 1415 470, 1260 455 C 1135 445, 1110 370, 1095 250 Z"
+                fill="#fef3c7" stroke="#fcd34d" stroke-width="5" filter="url(#softShadow)" />
+          <text x="1315" y="105" text-anchor="middle" font-size="18" font-weight="800" fill="#92400e">🎭 PULAU SASTRA (13–18)</text>
+
+          <!-- Pulau 4: Taman Puisi & Cerpen (19-24) -->
+          <path d="M 885 760 C 865 605, 1025 545, 1235 555 C 1435 565, 1545 640, 1530 790 C 1515 955, 1375 1030, 1165 1015 C 975 1000, 900 905, 885 760 Z"
+                fill="#f3e8ff" stroke="#d8b4fe" stroke-width="5" filter="url(#softShadow)" />
+          <text x="1205" y="600" text-anchor="middle" font-size="18" font-weight="800" fill="#6b21a8">✍️ PULAU PUISI &amp; CERPEN (19–24)</text>
+
+          <!-- Pulau 5: Gerbang Cita-Cita (25-30) -->
+          <path d="M 65 765 C 50 610, 210 545, 435 555 C 655 565, 785 635, 770 795 C 755 960, 610 1030, 385 1015 C 175 1000, 80 910, 65 765 Z"
+                fill="#ffe4e6" stroke="#fda4af" stroke-width="5" filter="url(#softShadow)" />
+          <text x="415" y="600" text-anchor="middle" font-size="18" font-weight="800" fill="#9f1239">🏆 PULAU CITA-CITA (25–30)</text>
+
           <path id="route-base" fill="none" stroke="#cbd5e1" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
           <path id="route-active" fill="none" stroke="#3b82f6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="route-dashed" />
 
-          <!-- Layer Marker Checkpoint & Avatar -->
           <g id="markers-layer"></g>
           <g id="avatar-layer" pointer-events="none"></g>
         </svg>
       </div>
 
-      <!-- Kontrol Zoom Peta -->
       <div class="absolute bottom-5 right-5 flex flex-col gap-2 z-10">
         <button id="btn-focus-active" type="button" title="Fokus ke Checkpoint Aktif" class="w-11 h-11 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white shadow-lg flex items-center justify-center text-lg transition">🎯</button>
         <button id="btn-zoom-in" type="button" title="Perbesar" class="w-11 h-11 rounded-2xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 shadow-lg font-extrabold text-lg transition">+</button>
@@ -268,7 +272,6 @@
         <button id="btn-zoom-reset" type="button" title="Reset Posisi" class="w-11 h-11 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-lg font-bold text-xs transition">100%</button>
       </div>
 
-      <!-- Info Checkpoint Aktif di Kiri Bawah -->
       <div class="absolute bottom-5 left-5 max-w-xs bg-white/95 backdrop-blur border border-slate-200 rounded-2xl p-3.5 shadow-lg z-10 hidden sm:block">
         <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Petunjuk Petualangan</div>
         <div id="map-hint-text" class="text-xs font-bold text-slate-700 mt-1">Klik lingkaran nomor pada peta untuk membuka bacaan &amp; soal!</div>
@@ -282,7 +285,6 @@
   <!-- ==================== 3. MODAL SOAL & BACAAN ==================== -->
   <div id="question-modal" class="hidden fixed inset-0 z-40 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
     <div class="bg-white w-full max-w-6xl h-[92vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden modal-pop">
-      <!-- Header Modal Soal -->
       <div class="px-4 sm:px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3 flex-shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
           <span id="q-badge-no" class="px-3 py-1 rounded-xl bg-blue-600 text-white text-xs font-extrabold">Checkpoint 1 / 30</span>
@@ -296,9 +298,7 @@
         </div>
       </div>
 
-      <!-- Konten Split: Kiri Bacaan, Kanan Soal -->
       <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-        <!-- Panel Kiri: Stimulus / Bacaan -->
         <div class="lg:col-span-6 border-b lg:border-b-0 lg:border-r border-slate-200 bg-amber-50/35 overflow-y-auto p-4 sm:p-6">
           <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-extrabold mb-2">
             📖 <span id="stim-code">Bacaan</span>
@@ -308,7 +308,6 @@
           <div id="stim-body" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line font-medium bg-white p-4 rounded-2xl border border-amber-200/70 shadow-sm"></div>
         </div>
 
-        <!-- Panel Kanan: Pertanyaan & Opsi -->
         <div class="lg:col-span-6 overflow-y-auto p-4 sm:p-6 flex flex-col justify-between bg-white">
           <div>
             <div id="q-text" class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed mb-4"></div>
@@ -318,7 +317,6 @@
         </div>
       </div>
 
-      <!-- Footer Navigasi Soal -->
       <div class="px-4 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 flex-shrink-0">
         <div class="flex items-center gap-2">
           <button id="btn-prev-q" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold transition">
@@ -409,7 +407,6 @@
         <button id="btn-close-teacher" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-sm">✕</button>
       </div>
 
-      <!-- Layar PIN -->
       <div id="teacher-pin-box" class="p-8 text-center">
         <div class="text-3xl mb-2">🔐</div>
         <h3 class="text-base font-extrabold text-slate-900 mb-1">Masukkan PIN Guru</h3>
@@ -421,7 +418,6 @@
         <p id="teacher-pin-error" class="hidden text-xs text-rose-600 font-bold mt-2">PIN salah!</p>
       </div>
 
-      <!-- Konten Panel Guru -->
       <div id="teacher-content-box" class="hidden p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
         <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 space-y-2">
           <label class="block text-xs font-extrabold text-blue-900">🔗 URL Webhook Google Apps Script (doPost)</label>
@@ -459,17 +455,15 @@
     </div>
   </div>
 
-  <!-- ==================== SCRIPT UTAMA ==================== -->
   <script>
     const DEFAULT_GAS_URL = "";
     const TEACHER_PIN = "1234";
-    const EXAM_DURATION_SEC = 90 * 60; // 90 menit
+    const EXAM_DURATION_SEC = 90 * 60;
 
     const LS_SESSION = "edutrail_tka_bindo_session_v1";
     const LS_RECORDS = "edutrail_tka_bindo_records_v1";
     const LS_GAS_URL = "edutrail_tka_bindo_gas_url_v1";
 
-    // Ilustrasi SVG 4 Panel Cara Membuat Smoothie Pisang (Stimulus S9)
     const SMOOTHIE_SVG = `
       <div class="bg-white rounded-2xl border border-amber-200 p-3 shadow-sm">
         <div class="text-[11px] font-extrabold text-amber-800 mb-2 text-center">Ilustrasi Langkah Pembuatan Smoothie Pisang</div>
@@ -584,7 +578,6 @@
       { no: 30, stim: "S10", tipe: "PG", q: "Manakah judul yang paling tepat untuk teks bacaan tersebut?", opsi: { A: "Perjalanan yang Seru", B: "Sepatu Warna Warni", C: "Persahabatan di Pasar", D: "Sepak Bola Hobiku" }, kunci: "B", bahas: "Cerita berpusat pada kejadian lucu Pak Bahrudin memakai sepatu berbeda warna, sehingga judul paling tepat adalah 'Sepatu Warna Warni'." }
     ];
 
-    // 30 Koordinat Checkpoint pada Kanvas SVG 1600x1100
     const MAP_POINTS = [
       [110, 175], [220, 150], [340, 185], [415, 280], [295, 345], [160, 395],
       [610, 390], [670, 265], [760, 165], [885, 160], [955, 275], [910, 400],
@@ -593,13 +586,12 @@
       [735, 675], [600, 650], [470, 730], [345, 835], [210, 875], [115, 730]
     ];
 
-    // State Aplikasi
     let state = {
       student: null,
-      order: [], // array of question indices (0..29)
-      answers: {}, // key: question.no -> string
-      flags: {}, // key: question.no -> boolean
-      activeIdx: 0, // 0..29 in student's shuffled order
+      order: [],
+      answers: {},
+      flags: {},
+      activeIdx: 0,
       remainingSec: EXAM_DURATION_SEC,
       finished: false
     };
@@ -609,7 +601,6 @@
     let isDragging = false;
     let dragStart = { x: 0, y: 0 };
 
-    // Hash & PRNG Deterministik
     function hashSeed(str) {
       let h = 2166136261 >>> 0;
       for (let i = 0; i < str.length; i++) {
@@ -662,7 +653,6 @@
       } catch {}
     }
 
-    // Login & Avatar
     let selectedAvatar = "🧭";
     document.querySelectorAll(".avatar-opt").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -758,7 +748,6 @@
       document.getElementById("hud-progress-mobile").textContent = `${answeredCount}/30`;
     }
 
-    // ==================== RENDER PETA SVG ====================
     function renderMap() {
       const pathStr = MAP_POINTS.map((p, idx) => `${idx === 0 ? "M" : "L"} ${p[0]} ${p[1]}`).join(" ");
       document.getElementById("route-base").setAttribute("d", pathStr);
@@ -832,7 +821,6 @@
       `;
     }
 
-    // Pan & Zoom Peta
     const viewport = document.getElementById("map-viewport");
     const world = document.getElementById("map-world");
 
@@ -909,7 +897,6 @@
     document.getElementById("btn-focus-active").addEventListener("click", focusActivePoint);
     document.getElementById("btn-open-current").addEventListener("click", () => openQuestion(state.activeIdx));
 
-    // ==================== MODAL SOAL ====================
     function openQuestion(idx) {
       state.activeIdx = idx;
       const q = QUESTION_BANK[state.order[idx]];
@@ -1064,7 +1051,6 @@
       openQuestion(state.activeIdx);
     });
 
-    // Daftar Soal Modal
     document.getElementById("btn-open-list").addEventListener("click", () => {
       const grid = document.getElementById("list-grid");
       grid.innerHTML = "";
@@ -1094,7 +1080,6 @@
       document.getElementById("list-modal").classList.add("hidden");
     });
 
-    // ==================== PENILAIAN & PENGUMPULAN ====================
     function isQuestionCorrect(q, ans) {
       if (!ans) return false;
       if (q.tipe === "PG") return ans === q.kunci;
@@ -1211,7 +1196,6 @@
       location.reload();
     });
 
-    // ==================== PANEL GURU ====================
     document.getElementById("btn-open-teacher-from-login").addEventListener("click", () => {
       document.getElementById("teacher-modal").classList.remove("hidden");
     });
