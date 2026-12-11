@@ -1,1 +1,2750 @@
+bisa gak dibuat sperti ini
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EduTrail TKA Matematika SD — 30 Checkpoint</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS untuk Ekspor Kolektif ke 1 File Excel (.xlsx) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+- {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      box-sizing: border-box;
+    }
 
+    body {
+      overflow: hidden;
+      background-color: #f8fafc;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Animasi pulse untuk marker aktif */
+    @keyframes markerPulse {
+      0% { transform: scale(1); opacity: 0.85; }
+      70% { transform: scale(2.3); opacity: 0; }
+      100% { transform: scale(2.3); opacity: 0; }
+    }
+
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: markerPulse 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    /* Animasi melayang halus untuk avatar */
+    @keyframes avatarBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .avatar-float {
+      animation: avatarBounce 1.6s ease-in-out infinite;
+    }
+
+    /* Animasi garis putus-putus rute */
+    @keyframes dashMove {
+      to { stroke-dashoffset: -28; }
+    }
+
+    .route-dashed {
+      stroke-dasharray: 9 7;
+      animation: dashMove 1.4s linear infinite;
+    }
+
+    /* Animasi modal masuk */
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-pop {
+      animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .map-grab { cursor: grab; }
+    .map-grabbing { cursor: grabbing; }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col bg-slate-50 text-slate-800">
+
+  <!-- ==================== 1. HALAMAN LOGIN SISWA ==================== -->
+  <section id="login-screen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 flex flex-col overflow-y-auto">
+    <!-- Bar Atas Layar Login -->
+    <div class="w-full px-4 sm:px-8 py-4 flex items-center justify-between border-b border-white/10 bg-slate-950/30 backdrop-blur-md">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center font-extrabold text-xl shadow-lg shadow-amber-500/25">
+          🗺️
+        </div>
+        <div>
+          <div class="text-white font-extrabold text-sm sm:text-base tracking-tight">EduTrail TKA Matematika SD</div>
+          <div class="text-blue-200/80 text-[11px] font-medium">30 Checkpoint • Acak Unik Per Peserta • 90 Menit</div>
+        </div>
+      </div>
+
+      <button id="btn-open-teacher-from-login" type="button" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-bold transition shadow-sm">
+        <span>📊</span>
+        <span class="hidden sm:inline">Panel Guru & Rekap Spreadsheet</span>
+        <span class="sm:hidden">Panel Guru</span>
+      </button>
+    </div>
+
+    <!-- Konten Tengah Login -->
+    <div class="flex-1 flex items-center justify-center p-4 sm:p-6">
+      <div class="max-w-lg w-full bg-white rounded-3xl shadow-2xl border border-slate-100 p-6 sm:p-8 modal-pop">
+        <div class="text-center mb-6">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-extrabold mb-3">
+            🧭 Simulasi TKA Berbasis Peta Petualangan
+          </span>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Masuk Peserta Ujian</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
+            Urutan 30 checkpoint akan diacak otomatis berdasarkan identitasmu. Waktu pengerjaan <strong>90 menit</strong>.
+          </p>
+        </div>
+
+        <!-- Banner Pemulihan Sesi Jika Ada -->
+        <div id="resume-session-box" class="hidden mb-5 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-amber-900">⏳ Sesi Ujian Aktif Ditemukan</div>
+            <div id="resume-session-info" class="text-[11px] text-amber-800 truncate mt-0.5"></div>
+          </div>
+          <button id="btn-resume-session" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold flex-shrink-0 shadow-sm transition">
+            Lanjutkan →
+          </button>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <!-- Input NISN -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="login-nisn" class="text-xs font-bold text-slate-700">NISN (10 Digit Angka) <span class="text-rose-500">*</span></label>
+              <button id="btn-fill-sample" type="button" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 underline">
+                Isi Contoh
+              </button>
+            </div>
+            <input id="login-nisn" type="text" inputmode="numeric" maxlength="10" placeholder="Contoh: 0134567890" required
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-4 focus:ring-blue-500/15 outline-none text-sm font-bold tracking-wider transition" />
+            <p id="nisn-error" class="hidden text-[11px] text-rose-600 font-semibold mt-1">NISN harus terdiri dari 10 digit angka.</p>
+          </div>
+
+          <!-- Input Nama Siswa -->
+          <div>
+            <label for="login-nama" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap Siswa <span class="text-rose-500">*</span></label>
+            <input id="login-nama" type="text" maxlength="50" placeholder="Contoh: Siti Aisyah Putri" required
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-4 focus:ring-blue-500/15 outline-none text-sm font-semibold transition" />
+          </div>
+
+          <!-- Input Nama Sekolah dengan Autocomplete -->
+          <div>
+            <label for="login-sekolah" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Sekolah <span class="text-rose-500">*</span></label>
+            <input id="login-sekolah" list="sekolah-datalist" type="text" maxlength="60" placeholder="Contoh: SDN 2 Menduran" required
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-4 focus:ring-blue-500/15 outline-none text-sm font-semibold transition" />
+            <datalist id="sekolah-datalist">
+              <option value="SDN 2 Menduran"></option>
+              <option value="SDN 1 Purwodadi"></option>
+              <option value="SDN 3 Godong"></option>
+              <option value="SDN 1 Tanjungrejo"></option>
+            </datalist>
+          </div>
+
+          <!-- Pilih Avatar Karakter -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Avatar Penjelajah</label>
+            <div id="avatar-selector" class="grid grid-cols-4 gap-2">
+              <button type="button" data-emoji="🧭" class="avatar-opt selected flex flex-col items-center p-2 rounded-xl border-2 border-blue-600 bg-blue-50 transition">
+                <span class="text-xl">🧭</span>
+                <span class="text-[10px] font-bold text-blue-800 mt-0.5">Kompas</span>
+              </button>
+              <button type="button" data-emoji="🚀" class="avatar-opt flex flex-col items-center p-2 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition">
+                <span class="text-xl">🚀</span>
+                <span class="text-[10px] font-bold text-slate-700 mt-0.5">Roket</span>
+              </button>
+              <button type="button" data-emoji="🦉" class="avatar-opt flex flex-col items-center p-2 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition">
+                <span class="text-xl">🦉</span>
+                <span class="text-[10px] font-bold text-slate-700 mt-0.5">Burung Hantu</span>
+              </button>
+              <button type="button" data-emoji="📐" class="avatar-opt flex flex-col items-center p-2 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition">
+                <span class="text-xl">📐</span>
+                <span class="text-[10px] font-bold text-slate-700 mt-0.5">Arsitek</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-sm shadow-lg shadow-blue-600/30 transition transform active:scale-[0.98] flex items-center justify-center gap-2">
+            <span>🚀 Mulai Petualangan (30 Checkpoint)</span>
+          </button>
+        </form>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+          <span>Bank Soal: 30 Butir TKA Matematika SD</span>
+          <span>PIN Panel Guru: <strong class="text-slate-500">1234</strong></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. HEADER / HUD GAME UTAMA ==================== -->
+  <header id="game-header" class="hidden z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-5 py-2 shadow-sm flex items-center justify-between gap-2 flex-shrink-0">
+    <!-- Kiri: Toggle Drawer & Identitas Peserta -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="btn-toggle-drawer" type="button" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Daftar 30 Checkpoint">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+        </svg>
+      </button>
+
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="hud-avatar" class="text-xl bg-blue-50 w-9 h-9 rounded-xl flex items-center justify-center border border-blue-200 flex-shrink-0">🧭</span>
+        <div class="min-w-0 leading-tight">
+          <div id="hud-name" class="text-xs sm:text-sm font-extrabold text-slate-900 truncate max-w-[140px] sm:max-w-[200px]">Nama Siswa</div>
+          <div id="hud-meta" class="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate max-w-[150px] sm:max-w-[230px]">NISN • Sekolah</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tengah: Progress 30 CP & Timer 90 Menit -->
+    <div class="flex items-center gap-2 sm:gap-4 flex-1 justify-center max-w-xl">
+      <!-- Progress Bar -->
+      <div class="hidden md:flex flex-col flex-1 max-w-[210px]">
+        <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
+          <span>Progres Checkpoint</span>
+          <span id="hud-progress-text">0 / 30</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Counter CP Mobile -->
+      <div class="md:hidden flex items-center gap-1 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-xl">
+        <span class="text-xs">🚩</span>
+        <span id="hud-progress-mobile" class="text-xs font-extrabold text-blue-800">0/30</span>
+      </div>
+
+      <!-- Timer Mundur 90:00 -->
+      <div id="hud-timer-box" class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl transition-colors">
+        <span class="text-sm">⏱️</span>
+        <div class="leading-none">
+          <div class="text-[9px] uppercase font-bold text-slate-500 hidden sm:block">Sisa Waktu</div>
+          <div id="hud-timer" class="text-xs sm:text-sm font-extrabold text-slate-800 tabular-nums">90:00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kanan: Tombol Kumpulkan & Panel Guru -->
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+      <button id="btn-finish-exam-top" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+        <span class="hidden sm:inline">Kumpulkan Ujian</span>
+        <span class="sm:hidden">Selesai</span>
+      </button>
+      <button id="btn-open-teacher-hud" type="button" class="p-2 sm:px-3 sm:py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-sm" title="Panel Guru & Rekap Excel">
+        <span>📊</span>
+        <span class="hidden lg:inline ml-1">Rekap Guru</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 3. AREA UTAMA PETA & SIDEBAR ==================== -->
+  <div id="game-workspace" class="hidden flex-1 flex relative overflow-hidden">
+
+    <!-- Backdrop Drawer Mobile -->
+    <div id="drawer-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR DAFTAR 30 CHECKPOINT -->
+    <aside id="sidebar-panel" class="fixed lg:static inset-y-0 left-0 z-40 w-80 max-w-[86vw] bg-white border-r border-slate-200 flex flex-col shadow-xl lg:shadow-none transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+      <div class="p-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
+        <div>
+          <h2 class="font-extrabold text-slate-800 text-sm flex items-center gap-1.5">
+            <span>🗺️</span> Peta 30 Checkpoint
+          </h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">Klik checkpoint aktif atau yang sudah dijawab</p>
+        </div>
+        <button id="btn-close-drawer" type="button" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Filter Zona Cepat -->
+      <div class="px-3 py-2 border-b border-slate-100 bg-white flex gap-1 overflow-x-auto text-[10px] font-bold">
+        <button data-zone-filter="all" class="zone-tab px-2.5 py-1 rounded-lg bg-blue-600 text-white flex-shrink-0">Semua (30)</button>
+        <button data-zone-filter="1" class="zone-tab px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 flex-shrink-0">Z1 (1-6)</button>
+        <button data-zone-filter="2" class="zone-tab px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 flex-shrink-0">Z2 (7-12)</button>
+        <button data-zone-filter="3" class="zone-tab px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 flex-shrink-0">Z3 (13-18)</button>
+        <button data-zone-filter="4" class="zone-tab px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 flex-shrink-0">Z4 (19-24)</button>
+        <button data-zone-filter="5" class="zone-tab px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 flex-shrink-0">Z5 (25-30)</button>
+      </div>
+
+      <!-- Daftar Checkpoint -->
+      <div id="checkpoint-list" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+
+      <!-- Legenda Status -->
+      <div class="p-3 border-t border-slate-100 bg-slate-50/90 text-[10px] text-slate-600">
+        <div class="grid grid-cols-3 gap-1.5 font-semibold">
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-amber-200"></span> Aktif</div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Dijawab</div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Terkunci</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- AREA PETA INTERAKTIF (1600x1100) -->
+    <main id="map-container" class="flex-1 relative overflow-hidden bg-[#efe8d5] map-grab touch-none">
+      <!-- Kontrol Zoom & Fokus Avatar (Kiri Atas) -->
+      <div class="absolute top-3 left-3 z-20 flex flex-col bg-white/95 backdrop-blur rounded-2xl shadow-lg border border-slate-200/90 overflow-hidden">
+        <button id="btn-zoom-in" type="button" class="w-10 h-10 flex items-center justify-center text-slate-700 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg border-b border-slate-200 transition" title="Perbesar Peta (+)">+</button>
+        <button id="btn-zoom-out" type="button" class="w-10 h-10 flex items-center justify-center text-slate-700 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg border-b border-slate-200 transition" title="Perkecil Peta (-)">−</button>
+        <button id="btn-focus-avatar" type="button" class="w-10 h-10 flex items-center justify-center text-slate-700 hover:bg-slate-100 active:bg-slate-200 text-sm border-b border-slate-200 transition" title="Fokus ke Posisi Avatar">🧭</button>
+        <button id="btn-zoom-reset" type="button" class="w-10 h-10 flex items-center justify-center text-slate-700 hover:bg-slate-100 active:bg-slate-200 text-sm transition" title="Tampilkan Seluruh Peta">🗺️</button>
+      </div>
+
+      <!-- Tombol CTA Mengambang Bawah Kanan -->
+      <div id="floating-active-cta" class="absolute bottom-4 right-4 z-20">
+        <button id="btn-open-active" type="button" class="flex items-center gap-2.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white px-4 py-3 rounded-2xl shadow-xl shadow-orange-600/30 font-extrabold text-xs sm:text-sm transition transform hover:scale-[1.02] active:scale-[0.98]">
+          <span class="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>
+          <span id="floating-cta-text">Kerjakan Checkpoint 1</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <!-- SVG PETA VEKTOR LUAS (1600 x 1100) -->
+      <svg id="map-svg" class="w-full h-full block" viewBox="0 0 1600 1100" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <filter id="pinShadow" x="-30%" y="-20%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.3"/>
+          </filter>
+          <pattern id="waterWave" width="28" height="28" patternUnits="userSpaceOnUse">
+            <path d="M0 14 Q7 9 14 14 T28 14" fill="none" stroke="#7dd3fc" stroke-width="1.6" opacity="0.55"/>
+          </pattern>
+        </defs>
+
+        <g id="map-viewport">
+          <!-- Latar Dasar Peta -->
+          <rect x="-500" y="-500" width="2600" height="2100" fill="#f4eedc" />
+
+          <!-- ===== 5 ZONA KOMPETENSI ===== -->
+          <!-- Zona 1: Pulau Bilangan (Kiri Bawah) -->
+          <rect x="60" y="690" width="460" height="350" rx="34" fill="#dbeafe" stroke="#93c5fd" stroke-width="2.5" />
+          <text x="290" y="1020" text-anchor="middle" font-size="14" font-weight="800" fill="#1e40af" letter-spacing="1">ZONA 1 • PULAU BILANGAN (CP 1–6)</text>
+
+          <!-- Zona 2: Lembah Pecahan & KPK/FPB (Kiri Atas) -->
+          <rect x="60" y="60" width="460" height="530" rx="34" fill="#dcfce7" stroke="#86efac" stroke-width="2.5" />
+          <text x="290" y="92" text-anchor="middle" font-size="14" font-weight="800" fill="#166534" letter-spacing="1">ZONA 2 • LEMBAH PECAHAN & KPK/FPB (CP 7–12)</text>
+
+          <!-- Zona 3: Bukit Geometri & Pengukuran (Tengah) -->
+          <rect x="570" y="210" width="460" height="530" rx="34" fill="#fef3c7" stroke="#fcd34d" stroke-width="2.5" />
+          <text x="800" y="242" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e" letter-spacing="1">ZONA 3 • BUKIT GEOMETRI & UKURAN (CP 13–18)</text>
+
+          <!-- Zona 4: Taman Waktu & Sudut (Kanan Bawah) -->
+          <rect x="1080" y="560" width="460" height="480" rx="34" fill="#fae8ff" stroke="#e879f9" stroke-width="2.5" />
+          <text x="1310" y="1020" text-anchor="middle" font-size="14" font-weight="800" fill="#86198f" letter-spacing="1">ZONA 4 • TAMAN WAKTU & SUDUT (CP 19–24)</text>
+
+          <!-- Zona 5: Puncak Analisis Data (Kanan Atas) -->
+          <rect x="1080" y="60" width="460" height="440" rx="34" fill="#ffe4e6" stroke="#fda4af" stroke-width="2.5" />
+          <text x="1310" y="92" text-anchor="middle" font-size="14" font-weight="800" fill="#9f1239" letter-spacing="1">ZONA 5 • PUNCAK ANALISIS DATA (CP 25–30)</text>
+
+          <!-- ===== SUNGAI NUSANTARA ===== -->
+          <path d="M-80 635 C220 620, 420 650, 545 770 C670 890, 880 910, 1055 770 C1230 630, 1380 520, 1680 515 L1680 565 C1400 570, 1255 675, 1085 815 C895 965, 650 945, 515 810 C395 690, 210 670, -80 685 Z" fill="#bae6fd" stroke="#7dd3fc" stroke-width="2" />
+          <path d="M-80 635 C220 620, 420 650, 545 770 C670 890, 880 910, 1055 770 C1230 630, 1380 520, 1680 515 L1680 565 C1400 570, 1255 675, 1085 815 C895 965, 650 945, 515 810 C395 690, 210 670, -80 685 Z" fill="url(#waterWave)" />
+
+          <!-- ===== JARINGAN JALAN KOTA ===== -->
+          <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M545 -40 L545 1140" stroke="#dfd5bc" stroke-width="24" />
+            <path d="M1055 -40 L1055 1140" stroke="#dfd5bc" stroke-width="24" />
+            <path d="M-40 530 L1640 530" stroke="#dfd5bc" stroke-width="22" />
+            <path d="M545 -40 L545 1140" stroke="#ffffff" stroke-width="18" />
+            <path d="M1055 -40 L1055 1140" stroke="#ffffff" stroke-width="18" />
+            <path d="M-40 530 L1640 530" stroke="#ffffff" stroke-width="16" />
+          </g>
+
+          <!-- Landmark Dekoratif -->
+          <g fill="#e5dbc3" stroke="#d6c8a8" stroke-width="1.5">
+            <rect x="610" y="75" width="170" height="90" rx="12" />
+            <rect x="810" y="75" width="180" height="90" rx="12" />
+            <rect x="620" y="920" width="360" height="100" rx="14" />
+          </g>
+          <text x="695" y="125" text-anchor="middle" font-size="11" font-weight="800" fill="#78716c">BALAI DESA MENDURAN</text>
+          <text x="900" y="125" text-anchor="middle" font-size="11" font-weight="800" fill="#78716c">PASAR RAYA PURWODADI</text>
+          <text x="800" y="975" text-anchor="middle" font-size="12" font-weight="800" fill="#78716c">MUSEUM SANGIRAN & SENTRA BATIK LAWEYAN</text>
+
+          <!-- ===== LAYER JALUR RUTE (CP 1 -> CP 30) ===== -->
+          <g id="route-layer"></g>
+
+          <!-- ===== LAYER 30 MARKER CHECKPOINT ===== -->
+          <g id="markers-layer"></g>
+
+          <!-- ===== LAYER AVATAR PEMAIN ===== -->
+          <g id="player-avatar-layer" style="pointer-events: none;">
+            <g id="player-avatar-group" transform="translate(130, 930)">
+              <g class="avatar-float">
+                <circle cx="0" cy="-42" r="22" fill="#ffffff" stroke="#ea580c" stroke-width="3.5" filter="url(#pinShadow)" />
+                <text id="map-avatar-emoji" x="0" y="-34" text-anchor="middle" font-size="22">🧭</text>
+                <polygon points="-7,-21 7,-21 0,-12" fill="#ea580c" />
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </main>
+  </div>
+
+  <!-- ==================== 4. MODAL SOAL CHECKPOINT ==================== -->
+  <div id="checkpoint-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden modal-pop">
+      <!-- Header Modal -->
+      <div class="p-4 sm:p-5 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/90">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap mb-1">
+            <span id="cp-modal-badge-num" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-900 text-white">Checkpoint 1 / 30</span>
+            <span id="cp-modal-badge-type" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">Pilihan Ganda</span>
+            <span id="cp-modal-badge-cat" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Sedang</span>
+          </div>
+          <h3 id="cp-modal-title" class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">Kompetensi Matematika</h3>
+        </div>
+        <button id="btn-close-cp-modal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition flex-shrink-0" title="Tutup">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Konten Scrollable -->
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
+        <!-- Stimulus Teks & Tabel -->
+        <div id="cp-stimulus-box" class="bg-blue-50/70 border border-blue-100 rounded-2xl p-3.5 sm:p-4 text-xs sm:text-sm text-slate-800 leading-relaxed space-y-2.5">
+          <div id="cp-stimulus-text"></div>
+          <div id="cp-stimulus-visual" class="w-full flex justify-center"></div>
+        </div>
+
+        <!-- Pertanyaan Utama -->
+        <div>
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Pertanyaan</div>
+          <p id="cp-question-text" class="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed"></p>
+        </div>
+
+        <!-- Area Interaksi Jawaban (PG / PG Kompleks / Benar-Salah) -->
+        <div id="cp-answer-area" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Footer Modal -->
+      <div class="p-4 border-t border-slate-100 bg-slate-50/90 flex items-center justify-between gap-2">
+        <button id="btn-prev-cp-modal" type="button" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition">
+          ← Sebelumnya
+        </button>
+        <button id="btn-save-advance" type="button" class="flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-blue-600/25 transition">
+          Simpan Jawaban & Maju →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. MODAL HASIL AKHIR SISWA ==================== -->
+  <div id="result-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden modal-pop">
+      <div class="p-5 sm:p-6 bg-gradient-to-r from-blue-600 to-indigo-700 text-white text-center">
+        <div class="text-4xl mb-1.5">🏆</div>
+        <h2 class="text-xl sm:text-2xl font-extrabold">Ujian TKA Selesai!</h2>
+        <p id="res-student-identity" class="text-xs sm:text-sm text-blue-100 mt-1"></p>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
+        <!-- Kartu Nilai Utama -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+            <div class="text-[10px] font-extrabold uppercase text-emerald-700">Nilai Akhir</div>
+            <div id="res-final-score" class="text-2xl font-extrabold text-emerald-900 mt-0.5">0</div>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3">
+            <div class="text-[10px] font-extrabold uppercase text-blue-700">Skor Benar</div>
+            <div id="res-correct-count" class="text-2xl font-extrabold text-blue-900 mt-0.5">0 / 30</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+            <div class="text-[10px] font-extrabold uppercase text-amber-700">Predikat</div>
+            <div id="res-grade" class="text-sm sm:text-base font-extrabold text-amber-900 mt-1.5">-</div>
+          </div>
+          <div class="bg-slate-100 border border-slate-200 rounded-2xl p-3">
+            <div class="text-[10px] font-extrabold uppercase text-slate-600">Durasi</div>
+            <div id="res-duration" class="text-lg font-extrabold text-slate-800 mt-1 tabular-nums">00:00</div>
+          </div>
+        </div>
+
+        <!-- Status Penyimpanan Kolektif -->
+        <div id="res-sync-banner" class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-start gap-2.5">
+          <span class="text-base">✅</span>
+          <div>
+            <div class="font-extrabold">Hasil Tersimpan ke Rekap Kolektif Perangkat Ini!</div>
+            <p class="mt-0.5 text-emerald-800 leading-relaxed">
+              Jika mengerjakan di perangkat terpisah, klik <strong>"Unduh Bukti Hasil (.json)"</strong> di bawah dan kirimkan ke guru untuk digabung ke Spreadsheet.
+            </p>
+          </div>
+        </div>
+
+        <!-- Rincian Review & Pembahasan 30 Soal -->
+        <div>
+          <div class="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">Rincian Jawaban & Pembahasan (Urutan Bank Soal 1–30)</div>
+          <div id="res-review-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex flex-col sm:flex-row gap-2 justify-between">
+        <button id="btn-download-student-json" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5">
+          <span>📥 Unduh Bukti Hasil (.json)</span>
+        </button>
+        <div class="flex gap-2">
+          <button id="btn-open-teacher-from-result" type="button" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">
+            📊 Panel Guru
+          </button>
+          <button id="btn-new-student-login" type="button" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm transition">
+            Siswa Berikutnya →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. MODAL PANEL GURU & REKAP SPREADSHEET ==================== -->
+  <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden modal-pop">
+      <!-- Header Panel Guru -->
+      <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-900 text-white flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+            <span>📊</span> Panel Guru — Rekap Kolektif & Ekspor Spreadsheet
+          </h2>
+          <p class="text-[11px] text-slate-300 mt-0.5">Kumpulkan jawaban seluruh siswa ke dalam 1 file Excel (.xlsx) atau Google Spreadsheet</p>
+        </div>
+        <button id="btn-close-teacher-modal" type="button" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Konten Panel Guru -->
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
+        <!-- Toolbar Aksi Utama -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-export-excel" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md shadow-emerald-600/20 transition flex items-center gap-1.5">
+              <span>📗 Ekspor 1 File Spreadsheet (.xlsx)</span>
+            </button>
+            <button id="btn-merge-json-files" type="button" class="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+              <span>📂 Gabung File Bukti Siswa (.json)</span>
+            </button>
+            <input id="input-merge-json" type="file" multiple accept=".json" class="hidden" />
+          </div>
+
+          <button id="btn-clear-rekap" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition">
+            🗑️ Kosongkan Rekap
+          </button>
+        </div>
+
+        <!-- Tabel Rekap Siswa -->
+        <div class="border border-slate-200 rounded-2xl overflow-hidden">
+          <div class="bg-slate-100 px-4 py-2.5 flex items-center justify-between border-b border-slate-200">
+            <span class="text-xs font-extrabold text-slate-800">Daftar Hasil Peserta Terkumpul</span>
+            <span id="teacher-total-students" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">0 Siswa</span>
+          </div>
+          <div class="overflow-x-auto max-h-72">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 sticky top-0">
+                <tr>
+                  <th class="py-2.5 px-3 font-extrabold">No</th>
+                  <th class="py-2.5 px-3 font-extrabold">NISN</th>
+                  <th class="py-2.5 px-3 font-extrabold">Nama Siswa</th>
+                  <th class="py-2.5 px-3 font-extrabold">Nama Sekolah</th>
+                  <th class="py-2.5 px-3 font-extrabold">Durasi</th>
+                  <th class="py-2.5 px-3 font-extrabold">Benar</th>
+                  <th class="py-2.5 px-3 font-extrabold">Nilai</th>
+                  <th class="py-2.5 px-3 font-extrabold">Waktu Selesai</th>
+                  <th class="py-2.5 px-3 font-extrabold text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-rekap-tbody" class="divide-y divide-slate-100">
+                <tr>
+                  <td colspan="9" class="py-8 text-center text-slate-400">Belum ada data peserta yang menyelesaikan ujian.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pengaturan Webhook Google Spreadsheet Online (Opsional) -->
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-extrabold text-indigo-950">☁️ Integrasi Google Spreadsheet Online (Opsional)</div>
+            <button id="btn-toggle-gas-guide" type="button" class="text-[11px] font-bold text-indigo-700 underline">
+              Lihat Kode Apps Script
+            </button>
+          </div>
+          <p class="text-[11px] text-indigo-800 leading-relaxed">
+            Tempel URL Web App Google Apps Script di bawah ini agar setiap siswa yang selesai mengerjakan otomatis mengirim jawaban & nilainya ke 1 Google Spreadsheet secara online.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="input-gas-url" type="url" placeholder="https://script.google.com/macros/s/...../exec" class="flex-1 px-3 py-2 rounded-xl border border-indigo-300 bg-white text-xs font-medium outline-none focus:border-indigo-600" />
+            <button id="btn-save-gas-url" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+              Simpan URL
+            </button>
+          </div>
+          <div id="gas-guide-box" class="hidden pt-2">
+            <pre class="bg-slate-900 text-emerald-300 p-3 rounded-xl text-[10px] overflow-x-auto leading-relaxed">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  if (sheet.getLastRow() === 0) {
+    var headers = ["Waktu", "NISN", "Nama", "Sekolah", "Durasi", "Benar", "Nilai"];
+    for (var i = 1; i &lt;= 30; i++) headers.push("Soal_" + i);
+    sheet.appendRow(headers);
+  }
+  var row = [data.submittedAt, data.nisn, data.nama, data.sekolah, data.durationText, data.correctCount, data.finalScore];
+  for (var j = 1; j &lt;= 30; j++) row.push(data.answersByNumber[j] || "-");
+  sheet.appendRow(row);
+  return ContentService.createTextOutput(JSON.stringify({status: "ok"})).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. MODAL PIN GURU & KONFIRMASI ==================== -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl border border-slate-100 modal-pop">
+      <h3 class="text-base font-extrabold text-slate-900 mb-1">🔐 Akses Panel Guru</h3>
+      <p class="text-xs text-slate-500 mb-3">Masukkan PIN Guru untuk membuka rekap nilai kolektif (Default: <strong>1234</strong>).</p>
+      <input id="input-teacher-pin" type="password" maxlength="8" placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 outline-none text-center text-base font-extrabold tracking-widest mb-3" />
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-pin" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">Batal</button>
+        <button id="btn-submit-pin" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 modal-pop">
+      <h3 id="confirm-title" class="text-base font-extrabold text-slate-900 mb-1.5">Konfirmasi</h3>
+      <p id="confirm-msg" class="text-xs sm:text-sm text-slate-600 mb-5 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-confirm-cancel" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50">Batal</button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-3">
+    <div class="bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2">
+      <span id="toast-icon">ℹ️</span>
+      <span id="toast-msg">Notifikasi</span>
+    </div>
+  </div>
+
+  <!-- ==================== LOGIKA UTAMA JAVASCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+         A. KONSTANTA & PENYIMPANAN LOCALSTORAGE
+         ========================================================================= */
+      const SESSION_STORAGE_KEY = 'edutrail_tka_active_session_v1';
+      const REKAP_STORAGE_KEY   = 'edutrail_rekap_kolektif_v1';
+      const GAS_URL_STORAGE_KEY = 'edutrail_gas_webhook_url_v1';
+      const EXAM_DURATION_SEC   = 90 * 60; // 90 menit = 5400 detik
+      const TEACHER_PIN         = '1234';
+
+      /* =========================================================================
+         B. 30 KOORDINAT CHECKPOINT DI PETA (5 ZONA x 6 TITIK)
+         ========================================================================= */
+      const MAP_COORDINATES = [
+        // Zona 1: Pulau Bilangan (CP 1-6)
+        { x: 130, y: 940, zone: 1 }, { x: 260, y: 955, zone: 1 }, { x: 410, y: 930, zone: 1 },
+        { x: 430, y: 805, zone: 1 }, { x: 280, y: 785, zone: 1 }, { x: 145, y: 760, zone: 1 },
+        // Zona 2: Lembah Pecahan & KPK/FPB (CP 7-12)
+        { x: 145, y: 520, zone: 2 }, { x: 295, y: 495, zone: 2 }, { x: 440, y: 440, zone: 2 },
+        { x: 430, y: 285, zone: 2 }, { x: 285, y: 225, zone: 2 }, { x: 145, y: 170, zone: 2 },
+        // Zona 3: Bukit Geometri & Ukuran (CP 13-18)
+        { x: 635, y: 315, zone: 3 }, { x: 795, y: 300, zone: 3 }, { x: 955, y: 335, zone: 3 },
+        { x: 960, y: 490, zone: 3 }, { x: 800, y: 575, zone: 3 }, { x: 645, y: 660, zone: 3 },
+        // Zona 4: Taman Waktu & Sudut (CP 19-24)
+        { x: 1145, y: 645, zone: 4 }, { x: 1310, y: 630, zone: 4 }, { x: 1465, y: 675, zone: 4 },
+        { x: 1455, y: 840, zone: 4 }, { x: 1300, y: 930, zone: 4 }, { x: 1145, y: 900, zone: 4 },
+        // Zona 5: Puncak Analisis Data (CP 25-30)
+        { x: 1155, y: 425, zone: 5 }, { x: 1315, y: 410, zone: 5 }, { x: 1465, y: 365, zone: 5 },
+        { x: 1455, y: 205, zone: 5 }, { x: 1300, y: 165, zone: 5 }, { x: 1155, y: 155, zone: 5 }
+      ];
+
+      /* =========================================================================
+         C. GENERATOR ILUSTRASI SVG PRESISI UNTUK SOAL BERGAMBAR
+         ========================================================================= */
+      function svgFractionBar(total, shaded, labelTop) {
+        const w = 340, h = 44, cellW = w / total;
+        let rects = '';
+        for (let i = 0; i < total; i++) {
+          const fill = i < shaded ? '#f9a8d4' : '#ffffff';
+          rects += `<rect x="${i * cellW}" y="16" width="${cellW}" height="24" fill="${fill}" stroke="#be185d" stroke-width="1.4"/>`;
+        }
+        return `<svg viewBox="0 0 340 44" class="w-full max-w-[320px] h-auto">
+          <text x="2" y="12" font-size="10" font-weight="700" fill="#475569">${labelTop}</text>
+          ${rects}
+        </svg>`;
+      }
+
+      function getQuestionVisualSVG(key) {
+        switch (key) {
+          case 'q1_main':
+            return `<div class="bg-white p-2.5 rounded-xl border border-slate-200 w-full flex flex-col items-center">
+              ${svgFractionBar(5, 1, 'Pita dibagi 5 bagian sama besar (1 bagian diarsir = 1/5)')}
+            </div>`;
+          case 'q9_shapes':
+            return ''; // Gambar ada di masing-masing opsi
+          case 'q10_tiles':
+            return `<svg viewBox="0 0 420 145" class="w-full max-w-[400px] h-auto rounded-xl bg-amber-50 border border-amber-200">
+              <rect x="18" y="18" width="116" height="110" rx="12" fill="#dbeafe"/>
+              <rect x="44" y="34" width="64" height="64" fill="#2563eb" stroke="#1e40af" stroke-width="2.5"/>
+              <text x="76" y="116" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">Ubin A</text>
+
+              <rect x="152" y="18" width="116" height="110" rx="12" fill="#dcfce7"/>
+              <rect x="166" y="44" width="88" height="44" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+              <text x="210" y="116" text-anchor="middle" font-size="11" font-weight="800" fill="#14532d">Ubin B</text>
+
+              <rect x="286" y="18" width="116" height="110" rx="12" fill="#ffedd5"/>
+              <polygon points="344,28 376,66 344,104 312,66" fill="#f97316" stroke="#c2410c" stroke-width="2.5"/>
+              <text x="344" y="116" text-anchor="middle" font-size="11" font-weight="800" fill="#7c2d12">Ubin C</text>
+            </svg>`;
+          case 'q11_cubes':
+            // Susunan kubus isometrik 3D dengan tampak atas berbentuk U (6 kotak: kiri 2, tengah 2, kanan 2)
+            return `<svg viewBox="0 0 260 190" class="w-full max-w-[240px] h-auto bg-white rounded-xl border border-slate-200 p-2">
+              <g stroke="#1e3a8a" stroke-width="1.3" stroke-linejoin="round">
+                <!-- Kolom belakang kiri (tinggi 3) -->
+                <polygon points="90,45 115,32 140,45 115,58" fill="#dbeafe"/>
+                <polygon points="90,45 115,58 115,118 90,105" fill="#93c5fd"/>
+                <polygon points="115,58 140,45 140,105 115,118" fill="#60a5fa"/>
+                <!-- Kolom tengah belakang (tinggi 2) -->
+                <polygon points="115,78 140,65 165,78 140,91" fill="#dbeafe"/>
+                <polygon points="115,78 140,91 140,131 115,118" fill="#93c5fd"/>
+                <polygon points="140,91 165,78 165,118 140,131" fill="#60a5fa"/>
+                <!-- Kolom kanan belakang (tinggi 1) -->
+                <polygon points="140,108 165,95 190,108 165,121" fill="#dbeafe"/>
+                <polygon points="140,108 165,121 165,141 140,128" fill="#93c5fd"/>
+                <polygon points="165,121 190,108 190,128 165,141" fill="#60a5fa"/>
+                <!-- Kolom kiri depan (tinggi 1) -->
+                <polygon points="65,98 90,85 115,98 90,111" fill="#dbeafe"/>
+                <polygon points="65,98 90,111 90,131 65,118" fill="#93c5fd"/>
+                <polygon points="90,111 115,98 115,118 90,131" fill="#60a5fa"/>
+                <!-- Kolom tengah depan (tinggi 1) -->
+                <polygon points="90,125 115,112 140,125 115,138" fill="#dbeafe"/>
+                <polygon points="90,125 115,138 115,158 90,145" fill="#93c5fd"/>
+                <polygon points="115,138 140,125 140,145 115,158" fill="#60a5fa"/>
+                <!-- Kolom kanan depan (tinggi 1) -->
+                <polygon points="115,138 140,125 165,138 140,151" fill="#dbeafe"/>
+                <polygon points="115,138 140,151 140,171 115,158" fill="#93c5fd"/>
+                <polygon points="140,151 165,138 165,158 140,171" fill="#60a5fa"/>
+              </g>
+              <text x="130" y="182" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">Susunan Kubus Satuan (Tampak Isometrik)</text>
+            </svg>`;
+          case 'q12_ruler': {
+            let ticks = '';
+            for (let i = 0; i <= 15; i++) {
+              const x = 25 + i * 26;
+              ticks += `<line x1="${x}" y1="108" x2="${x}" y2="122" stroke="#9a3412" stroke-width="1.6"/>
+                        <text x="${x}" y="135" text-anchor="middle" font-size="10" font-weight="700" fill="#7c2d12">${i}</text>`;
+            }
+            // Pensil A: 2 cm (x=77) ke 11 cm (x=311) -> 9 cm
+            // Penghapus B: 4 cm (x=129) ke 10 cm (x=285) -> 6 cm
+            return `<svg viewBox="0 0 440 148" class="w-full max-w-[420px] h-auto bg-white rounded-xl border border-slate-200 p-1">
+              <!-- Penghapus B (4 ke 10) -->
+              <text x="207" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">Penghapus B</text>
+              <rect x="129" y="26" width="156" height="22" rx="3" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.5"/>
+              <line x1="129" y1="48" x2="129" y2="108" stroke="#2563eb" stroke-dasharray="3 3" stroke-width="1.4"/>
+              <line x1="285" y1="48" x2="285" y2="108" stroke="#2563eb" stroke-dasharray="3 3" stroke-width="1.4"/>
+
+              <!-- Pensil A (2 ke 11) -->
+              <text x="194" y="64" text-anchor="middle" font-size="11" font-weight="800" fill="#b91c1c">Pensil A</text>
+              <polygon points="62,79 77,70 77,88" fill="#fde68a" stroke="#b91c1c" stroke-width="1.5"/>
+              <rect x="77" y="70" width="234" height="18" fill="#ef4444" stroke="#b91c1c" stroke-width="1.5"/>
+              <line x1="77" y1="88" x2="77" y2="108" stroke="#b91c1c" stroke-dasharray="3 3" stroke-width="1.4"/>
+              <line x1="311" y1="88" x2="311" y2="108" stroke="#b91c1c" stroke-dasharray="3 3" stroke-width="1.4"/>
+
+              <!-- Penggaris cm -->
+              <rect x="15" y="108" width="410" height="34" rx="4" fill="#fed7aa" stroke="#ea580c" stroke-width="1.8"/>
+              ${ticks}
+              <text x="415" y="121" font-size="9" font-weight="800" fill="#9a3412">cm</text>
+            </svg>`;
+          }
+          case 'q16_scales':
+            return `<svg viewBox="0 0 420 155" class="w-full max-w-[400px] h-auto bg-sky-50 rounded-xl border border-sky-200">
+              <!-- Timbangan A -->
+              <g transform="translate(30, 15)">
+                <ellipse cx="75" cy="48" rx="52" ry="18" fill="#d97706"/>
+                <circle cx="55" cy="36" r="14" fill="#facc15"/><circle cx="78" cy="32" r="15" fill="#fb923c"/><circle cx="96" cy="38" r="13" fill="#facc15"/>
+                <rect x="20" y="64" width="110" height="58" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+                <rect x="38" y="76" width="74" height="24" rx="4" fill="#e2e8f0" stroke="#64748b"/>
+                <text x="75" y="93" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">3.200 g</text>
+                <text x="75" y="136" text-anchor="middle" font-size="13" font-weight="800" fill="#1e293b">Buah A</text>
+              </g>
+              <!-- Timbangan B -->
+              <g transform="translate(240, 15)">
+                <ellipse cx="75" cy="48" rx="52" ry="18" fill="#d97706"/>
+                <circle cx="56" cy="37" r="13" fill="#f97316"/><circle cx="76" cy="34" r="14" fill="#fb923c"/><circle cx="95" cy="38" r="13" fill="#f97316"/>
+                <rect x="20" y="64" width="110" height="58" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+                <rect x="38" y="76" width="74" height="24" rx="4" fill="#e2e8f0" stroke="#64748b"/>
+                <text x="75" y="93" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">1.800 g</text>
+                <text x="75" y="136" text-anchor="middle" font-size="13" font-weight="800" fill="#1e293b">Buah B</text>
+              </g>
+            </svg>`;
+          case 'q18_clock_start':
+            return `<div class="flex flex-col items-center bg-white p-2.5 rounded-xl border border-slate-200">
+              ${buildAnalogClockSVG(7, 15, 110)}
+              <span class="text-[11px] font-bold text-slate-600 mt-1">Waktu Mulai Kegiatan</span>
+            </div>`;
+          case 'q21_trapezoid':
+            return `<svg viewBox="0 0 420 150" class="w-full max-w-[400px] h-auto bg-white rounded-xl border border-slate-200">
+              <polygon points="35,115 115,35 305,35 385,115" fill="#f43f5e" fill-opacity="0.78" stroke="#be123c" stroke-width="2.5"/>
+              <line x1="115" y1="35" x2="115" y2="115" stroke="#9f1239" stroke-width="2" stroke-dasharray="4 3"/>
+              <!-- Tanda sama kaki -->
+              <line x1="68" y1="70" x2="80" y2="80" stroke="#9f1239" stroke-width="2.5"/>
+              <line x1="340" y1="80" x2="352" y2="70" stroke="#9f1239" stroke-width="2.5"/>
+              <text x="210" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="#1e293b">10 cm</text>
+              <text x="122" y="80" font-size="11" font-weight="800" fill="#ffffff">8 cm</text>
+              <text x="75" y="133" text-anchor="middle" font-size="12" font-weight="800" fill="#1e293b">6 cm</text>
+              <text x="245" y="133" text-anchor="middle" font-size="12" font-weight="800" fill="#1e293b">16 cm</text>
+              <text x="24" y="122" font-size="13" font-weight="800" fill="#0f172a">A</text>
+              <text x="392" y="122" font-size="13" font-weight="800" fill="#0f172a">B</text>
+              <text x="308" y="28" font-size="13" font-weight="800" fill="#0f172a">C</text>
+              <text x="105" y="28" font-size="13" font-weight="800" fill="#0f172a">D</text>
+            </svg>`;
+          case 'q22_wall_decor':
+            return `<svg viewBox="0 0 430 165" class="w-full max-w-[410px] h-auto bg-white rounded-xl border border-slate-200">
+              <!-- Persegi panjang tengah 120x80 -->
+              <rect x="115" y="38" width="160" height="92" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+              <!-- Segitiga kiri & kanan -->
+              <polygon points="45,130 115,38 115,130" fill="#dc2626" stroke="#0f172a" stroke-width="2.2"/>
+              <polygon points="275,38 345,130 275,130" fill="#dc2626" stroke="#0f172a" stroke-width="2.2"/>
+              <!-- Siku-siku -->
+              <rect x="103" y="118" width="12" height="12" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+              <rect x="275" y="118" width="12" height="12" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+              <!-- Label dimensi -->
+              <text x="195" y="24" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">← 120 cm →</text>
+              <text x="80" y="150" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">← 50 cm →</text>
+              <text x="385" y="88" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">80 cm</text>
+            </svg>`;
+          case 'q23_water_tank':
+            return `<svg viewBox="0 0 430 175" class="w-full max-w-[410px] h-auto bg-white rounded-xl border border-slate-200">
+              <!-- Balok bawah -->
+              <polygon points="120,95 270,95 270,145 120,145" fill="#60a5fa" stroke="#0f172a" stroke-width="2"/>
+              <polygon points="270,95 305,72 305,122 270,145" fill="#3b82f6" stroke="#0f172a" stroke-width="2"/>
+              <polygon points="120,95 155,72 305,72 270,95" fill="#93c5fd" stroke="#0f172a" stroke-width="2"/>
+              <!-- Kubus atas -->
+              <polygon points="120,35 182,35 182,95 120,95" fill="#60a5fa" stroke="#0f172a" stroke-width="2"/>
+              <polygon points="182,35 217,14 217,74 182,95" fill="#3b82f6" stroke="#0f172a" stroke-width="2"/>
+              <polygon points="120,35 155,14 217,14 182,35" fill="#bfdbfe" stroke="#0f172a" stroke-width="2"/>
+              <!-- Label -->
+              <text x="62" y="65" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">rusuk kubus</text>
+              <text x="62" y="78" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">= 50 cm</text>
+              <text x="62" y="118" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">tinggi balok</text>
+              <text x="62" y="131" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">= 40 cm</text>
+              <text x="195" y="164" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">panjang balok = 120 cm</text>
+              <text x="362" y="132" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">lebar balok</text>
+              <text x="362" y="145" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">= 50 cm</text>
+            </svg>`;
+          case 'q24_bamboo_angle':
+            return `<svg viewBox="0 0 320 175" class="w-full max-w-[300px] h-auto bg-white rounded-xl border border-slate-200">
+              <line x1="80" y1="15" x2="240" y2="160" stroke="#b45309" stroke-width="11" stroke-linecap="round"/>
+              <line x1="240" y1="15" x2="80" y2="160" stroke="#d97706" stroke-width="11" stroke-linecap="round"/>
+              <rect x="148" y="76" width="24" height="24" rx="3" fill="#78350f"/>
+              <path d="M136 64 Q160 52 184 64" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+              <path d="M124 64 Q108 88 124 112" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+              <path d="M196 64 Q212 88 196 112" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+              <text x="160" y="38" text-anchor="middle" font-size="15" font-weight="800" fill="#dc2626">65°</text>
+              <text x="92" y="93" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">b</text>
+              <text x="228" y="93" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">d</text>
+            </svg>`;
+          case 'q27_pictogram_books':
+            return `<div class="w-full bg-white rounded-xl border border-slate-200 overflow-hidden text-xs">
+              <table class="w-full border-collapse">
+                <thead class="bg-blue-100 text-blue-950">
+                  <tr><th class="p-2 border border-slate-200 text-left">Jenis Buku</th><th class="p-2 border border-slate-200 text-left">Jumlah Simbol</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="p-2 border border-slate-200 font-bold">Buku Cerita</td><td class="p-2 border border-slate-200 text-base">📖 📖 📖</td></tr>
+                  <tr><td class="p-2 border border-slate-200 font-bold">Buku Sains</td><td class="p-2 border border-slate-200 text-base">📖 📖 📖</td></tr>
+                  <tr><td class="p-2 border border-slate-200 font-bold">Buku Komik</td><td class="p-2 border border-slate-200 text-base">📖 📖</td></tr>
+                  <tr><td class="p-2 border border-slate-200 font-bold">Buku Ensiklopedia</td><td class="p-2 border border-slate-200 text-base">📖</td></tr>
+                </tbody>
+              </table>
+              <div class="bg-blue-50 px-3 py-1.5 font-extrabold text-blue-900 text-center">Keterangan: 1 simbol 📖 = 5 buku</div>
+            </div>`;
+          case 'q28_pictogram_fruit':
+            return `<div class="w-full bg-white rounded-xl border border-slate-200 overflow-hidden text-xs">
+              <table class="w-full border-collapse">
+                <thead class="bg-emerald-100 text-emerald-950">
+                  <tr><th class="p-2 border border-slate-200 text-left">Jenis Buah</th><th class="p-2 border border-slate-200 text-left">Simbol Penjualan</th><th class="p-2 border border-slate-200 text-right">Total</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="p-2 border border-slate-200 font-bold">Apel</td><td class="p-2 border border-slate-200">🍎 🍎 🍎 🍎 (½)</td><td class="p-2 border border-slate-200 text-right font-bold text-blue-700">45 kg</td></tr>
+                  <tr><td class="p-2 border border-slate-200 font-bold">Jeruk</td><td class="p-2 border border-slate-200">🍊 🍊 🍊 🍊 🍊 🍊</td><td class="p-2 border border-slate-200 text-right font-bold text-blue-700">60 kg</td></tr>
+                  <tr><td class="p-2 border border-slate-200 font-bold">Mangga</td><td class="p-2 border border-slate-200">🥭 🥭 🥭 (½)</td><td class="p-2 border border-slate-200 text-right font-bold text-blue-700">35 kg</td></tr>
+                  <tr><td class="p-2 border border-slate-200 font-bold">Pisang</td><td class="p-2 border border-slate-200">🍌 🍌 🍌 🍌 🍌</td><td class="p-2 border border-slate-200 text-right font-bold text-blue-700">50 kg</td></tr>
+                  <tr><td class="p-2 border border-slate-200 font-bold">Melon</td><td class="p-2 border border-slate-200">🍈 🍈 (½)</td><td class="p-2 border border-slate-200 text-right font-bold text-blue-700">25 kg</td></tr>
+                </tbody>
+              </table>
+              <div class="bg-emerald-50 px-3 py-1.5 font-extrabold text-emerald-900 text-center">Keterangan: 1 simbol utuh = 10 kg | ½ simbol = 5 kg</div>
+            </div>`;
+          default:
+            return '';
+        }
+      }
+
+      function buildAnalogClockSVG(hour, minute, size = 105) {
+        const minAngle = minute * 6;
+        const hourAngle = ((hour % 12) + minute / 60) * 30;
+        let nums = '';
+        for (let n = 1; n <= 12; n++) {
+          const rad = (n * 30 - 90) * Math.PI / 180;
+          const x = 60 + 41 * Math.cos(rad);
+          const y = 60 + 41 * Math.sin(rad) + 3.5;
+          nums += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">${n}</text>`;
+        }
+        return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" class="mx-auto">
+          <circle cx="60" cy="60" r="55" fill="#ffffff" stroke="#1e293b" stroke-width="5"/>
+          ${nums}
+          <!-- Jarum Jam (Merah) -->
+          <line x1="60" y1="60" x2="60" y2="33" stroke="#dc2626" stroke-width="4" stroke-linecap="round" transform="rotate(${hourAngle} 60 60)"/>
+          <!-- Jarum Menit (Biru) -->
+          <line x1="60" y1="60" x2="60" y2="20" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round" transform="rotate(${minAngle} 60 60)"/>
+          <circle cx="60" cy="60" r="4" fill="#0f172a"/>
+        </svg>`;
+      }
+
+      /* =========================================================================
+         D. BANK SOAL LENGKAP (30 SOAL TKA MATEMATIKA SD DARI DOKUMEN)
+         ========================================================================= */
+      const QUESTION_BANK = [
+        {
+          no: 1,
+          kategori: 'Mudah',
+          jenis: 'PG',
+          kompetensi: 'Bilangan • Bilangan Rasional',
+          stimulus: 'Perhatikan gambar pita di bawah ini! Pita dipotong menjadi 5 bagian sama besar dengan 1 bagian diarsir (nilai pecahan = 1/5).',
+          visualKey: 'q1_main',
+          question: 'Pita yang menunjukkan pecahan senilai dengan pecahan pada pita di atas adalah ...',
+          shuffleOptions: false,
+          options: [
+            { text: 'Pita dipotong 10 bagian sama besar, 1 bagian diarsir (1/10)', html: svgFractionBar(10, 1, '1 bagian diarsir dari 10 (1/10)') },
+            { text: 'Pita dipotong 10 bagian sama besar, 2 bagian diarsir (2/10)', html: svgFractionBar(10, 2, '2 bagian diarsir dari 10 (2/10)') },
+            { text: 'Pita dipotong 15 bagian sama besar, 2 bagian diarsir (2/15)', html: svgFractionBar(15, 2, '2 bagian diarsir dari 15 (2/15)') },
+            { text: 'Pita dipotong 15 bagian sama besar, 4 bagian diarsir (4/15)', html: svgFractionBar(15, 4, '4 bagian diarsir dari 15 (4/15)') }
+          ],
+          correctIndex: 1,
+          pembahasan: 'Mencari pecahan senilai: 1/5 = (1×2)/(5×2) = 2/10. Pilihan B menunjukkan 2 bagian diarsir dari 10 bagian sama besar.'
+        },
+        {
+          no: 2,
+          kategori: 'Sedang',
+          jenis: 'PG',
+          kompetensi: 'Bilangan • Bilangan Rasional',
+          stimulus: 'Pada kegiatan kerja bakti di desa, tiga kelompok warga mengecat pagar balai desa dengan panjang yang sama.<br>• Kelompok Mawar telah menyelesaikan <strong>2/5</strong> bagian.<br>• Kelompok Melati telah menyelesaikan <strong>1/3</strong> bagian.<br>• Kelompok Anggrek telah menyelesaikan <strong>3/8</strong> bagian.',
+          question: 'Urutan kelompok berdasarkan bagian pengecatan yang telah diselesaikan dari yang paling sedikit hingga paling banyak adalah ...',
+          shuffleOptions: true,
+          options: [
+            { text: 'Melati, Anggrek, Mawar' },
+            { text: 'Mawar, Anggrek, Melati' },
+            { text: 'Melati, Mawar, Anggrek' },
+            { text: 'Anggrek, Melati, Mawar' }
+          ],
+          correctIndex: 0,
+          pembahasan: 'Samakan penyebut dengan KPK(5, 3, 8) = 120: Mawar = 48/120, Melati = 40/120, Anggrek = 45/120. Urutan terkecil ke terbesar: Melati (40/120), Anggrek (45/120), Mawar (48/120).'
+        },
+        {
+          no: 3,
+          kategori: 'Sedang',
+          jenis: 'BENAR_SALAH',
+          kompetensi: 'Bilangan • Bilangan Rasional',
+          stimulus: "Pak Sampe memanen <strong>150 kg</strong> kopi arabika dari perkebunannya di Toraja dan dibagikan kepada 4 saudaranya:<br>• Pak Ne'ba menerima <strong>1/3</strong> bagian.<br>• Bu Maria menerima <strong>0,3</strong> (3/10) bagian.<br>• Pak Tato menerima <strong>20%</strong> bagian.<br>• Sisa hasil panen diberikan kepada <strong>Bu Rante</strong>.",
+          question: 'Berdasarkan informasi di atas, tentukan Benar atau Salah untuk setiap pernyataan berikut!',
+          statements: [
+            'Bu Rante menerima 1/6 bagian dari total hasil panen.',
+            'Bu Rante menerima kopi arabika sebanyak 32,5 kg.',
+            "Pak Ne'ba menerima bagian kopi paling banyak dibandingkan saudara-saudaranya."
+          ],
+          correctBS: ['Benar', 'Salah', 'Benar'],
+          pembahasan: "Pak Ne'ba = 1/3 × 150 = 50 kg; Bu Maria = 0,3 × 150 = 45 kg; Pak Tato = 20% × 150 = 30 kg. Sisa Bu Rante = 1 − (10/30 + 9/30 + 6/30) = 5/30 = 1/6 bagian = 25 kg (bukan 32,5 kg)."
+        },
+        {
+          no: 4,
+          kategori: 'Mudah',
+          jenis: 'PG',
+          kompetensi: 'Bilangan • Operasi Hitung Campuran',
+          stimulus: 'Perhatikan operasi hitung campuran bilangan cacah berikut:<br><div class="text-center font-extrabold text-lg text-blue-900 py-2 bg-white rounded-xl border border-blue-200">84 + 12 × 6 − 48 ÷ 4</div>',
+          question: 'Hasil dari operasi hitung tersebut adalah ....',
+          shuffleOptions: true,
+          options: [
+            { text: '108' },
+            { text: '132' },
+            { text: '144' },
+            { text: '156' }
+          ],
+          correctIndex: 2,
+          pembahasan: 'Kerjakan perkalian dan pembagian terlebih dahulu: 12 × 6 = 72 dan 48 ÷ 4 = 12. Kemudian 84 + 72 − 12 = 144.'
+        },
+        {
+          no: 5,
+          kategori: 'Sedang',
+          jenis: 'PG_KOMPLEKS',
+          kompetensi: 'Bilangan • Operasi Campuran Pecahan',
+          stimulus: 'Bu Ani adalah penjual serabi di Pasar Godong. Pagi hari ia memiliki persediaan <strong>3 kg</strong> tepung beras. Untuk membuat <strong>5 porsi</strong> serabi, setiap porsi memerlukan <strong>1/4 kg</strong> tepung beras. Setelah itu, Bu Ani membeli lagi <strong>1/2 kg</strong> tepung beras, lalu membagi seluruh tepung yang ada sama rata ke dalam <strong>3 toples</strong>.',
+          question: 'Pilihlah semua pernyataan yang benar! (Jawaban benar lebih dari satu)',
+          options: [
+            { text: 'Tepung beras yang dipakai untuk membuat 5 porsi serabi adalah 5/4 kg.' },
+            { text: 'Sisa tepung beras sebelum Bu Ani membeli lagi adalah 2 1/4 kg.' },
+            { text: 'Banyak tepung beras di setiap toples adalah 3/4 kg.' }
+          ],
+          correctIndices: [0, 2],
+          pembahasan: 'Tepung dipakai = 5 × 1/4 = 5/4 kg (A Benar). Sisa sebelum beli lagi = 3 − 5/4 = 7/4 = 1 3/4 kg (B Salah). Setelah beli 1/2 kg: 7/4 + 2/4 = 9/4 kg, dibagi 3 toples = 3/4 kg per toples (C Benar).'
+        },
+        {
+          no: 6,
+          kategori: 'Mudah',
+          jenis: 'PG',
+          kompetensi: 'Bilangan • KPK dan FPB',
+          stimulus: 'Perhatikan tiga bilangan asli berikut:<br><div class="text-center font-extrabold text-lg text-blue-900 py-2 bg-white rounded-xl border border-blue-200">36, 48, dan 60</div>',
+          question: 'Faktor persekutuan terbesar (FPB) dari ketiga bilangan tersebut adalah ....',
+          shuffleOptions: true,
+          options: [
+            { text: '4' },
+            { text: '6' },
+            { text: '12' },
+            { text: '720' }
+          ],
+          correctIndex: 2,
+          pembahasan: '36 = 2² × 3², 48 = 2⁴ × 3, 60 = 2² × 3 × 5. Faktor prima yang sama dengan pangkat terkecil adalah 2² × 3 = 12.'
+        },
+        {
+          no: 7,
+          kategori: 'Sedang',
+          jenis: 'BENAR_SALAH',
+          kompetensi: 'Bilangan • Aplikasi FPB',
+          stimulus: 'Menjelang hari raya, Toko Berkah menyiapkan <strong>48 bungkus mi instan</strong>, <strong>72 botol minyak goreng</strong>, dan <strong>96 kemasan beras</strong>. Seluruh barang akan dimasukkan ke dalam kantong plastik sebanyak mungkin dengan jenis dan jumlah barang yang sama persis di setiap kantong tanpa sisa.',
+          question: 'Berdasarkan teks di atas, tentukan apakah pernyataan-pernyataan berikut Benar atau Salah!',
+          statements: [
+            'Kantong plastik maksimal yang dapat disiapkan oleh Toko Berkah adalah 24 buah.',
+            'Setiap kantong plastik berisi 2 bungkus mi instan, 3 botol minyak goreng, dan 4 kemasan beras.',
+            'Total seluruh barang sembako di dalam satu kantong plastik adalah 10 buah.'
+          ],
+          correctBS: ['Benar', 'Benar', 'Salah'],
+          pembahasan: 'FPB(48, 72, 96) = 24 kantong (Benar). Isi per kantong: 48÷24 = 2 mi, 72÷24 = 3 minyak, 96÷24 = 4 beras (Benar). Total barang per kantong = 2 + 3 + 4 = 9 buah, bukan 10 buah (Salah).'
+        },
+        {
+          no: 8,
+          kategori: 'Sukar (HOTS)',
+          jenis: 'BENAR_SALAH',
+          kompetensi: 'Bilangan • Aplikasi KPK',
+          stimulus: 'Di Pasar Raya Purwodadi:<br>• Bu Sari memesan tepung setiap <strong>4 hari</strong>.<br>• Pak Dedi memesan bumbu setiap <strong>6 hari</strong>.<br>• Bu Wati memesan kelapa setiap <strong>9 hari</strong>.<br>Pada hari <strong>Senin, 2 Maret 2026</strong>, ketiga pedagang memesan barang secara bersamaan.',
+          question: 'Berdasarkan pemesanan bersamaan pada Senin, 2 Maret 2026, tentukan Benar atau Salah untuk setiap pernyataan berikut!',
+          statements: [
+            'Ketiga pedagang memesan bersamaan lagi untuk pertama kalinya pada tanggal 7 April 2026.',
+            'Pemesanan bersamaan untuk kedua kalinya (setelah 2 Maret 2026) jatuh pada hari Sabtu.',
+            'Setelah 2 Maret 2026, Bu Sari memesan tepung 9 kali sampai ketiga pedagang memesan bersamaan lagi.'
+          ],
+          correctBS: ['Benar', 'Salah', 'Benar'],
+          pembahasan: 'KPK(4, 6, 9) = 36 hari. 36 hari setelah 2 Maret 2026 (sisa Maret 29 hari) = 7 April 2026 (Benar). Bersamaan kedua = 72 hari kemudian (72 mod 7 = 2 hari setelah Senin = Rabu, bukan Sabtu → Salah). Bu Sari memesan 36 ÷ 4 = 9 kali (Benar).'
+        },
+        {
+          no: 9,
+          kategori: 'Mudah',
+          jenis: 'PG',
+          kompetensi: 'Geometri dan Pengukuran • Objek Geometri',
+          stimulus: 'Perhatikan deskripsi sifat-sifat bangun datar berikut:<br>1. Memiliki dua pasang sisi yang sama panjang dan sejajar.<br>2. Sudut-sudut yang berhadapan sama besar.<br>3. Kedua diagonalnya saling berpotongan tetapi tidak saling tegak lurus.<br>4. Kedua diagonalnya tidak sama panjang.',
+          question: 'Gambar bangun datar yang sesuai dengan ciri-ciri di atas adalah ....',
+          shuffleOptions: false,
+          options: [
+            {
+              text: 'Jajar genjang',
+              html: '<svg viewBox="0 0 140 65" width="120" height="55"><polygon points="30,10 125,10 105,55 10,55" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3"/></svg>'
+            },
+            {
+              text: 'Trapesium sama kaki',
+              html: '<svg viewBox="0 0 140 65" width="120" height="55"><polygon points="40,10 100,10 125,55 15,55" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3"/></svg>'
+            },
+            {
+              text: 'Belah ketupat',
+              html: '<svg viewBox="0 0 140 65" width="120" height="55"><polygon points="70,6 120,32.5 70,59 20,32.5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3"/></svg>'
+            },
+            {
+              text: 'Persegi panjang',
+              html: '<svg viewBox="0 0 140 65" width="120" height="55"><rect x="20" y="10" width="100" height="45" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3"/></svg>'
+            }
+          ],
+          correctIndex: 0,
+          pembahasan: 'Jajar genjang (A) memiliki dua pasang sisi sejajar & sama panjang, sudut berhadapan sama besar, serta diagonal berpotongan tidak tegak lurus dan tidak sama panjang.'
+        },
+        {
+          no: 10,
+          kategori: 'Sedang',
+          jenis: 'BENAR_SALAH',
+          kompetensi: 'Geometri dan Pengukuran • Objek Geometri',
+          stimulus: 'Pak Agus memasang keramik untuk membuat pola hias pada lantai teras menggunakan tiga bentuk ubin segi empat seperti pada gambar berikut:',
+          visualKey: 'q10_tiles',
+          question: 'Berdasarkan sifat-sifat bangun segi empat tersebut, tentukan Benar atau Salah untuk setiap pernyataan!',
+          statements: [
+            'Ubin A berbentuk persegi dan memiliki empat sisi sama panjang serta empat sudut siku-siku.',
+            'Ubin B berbentuk persegi panjang; sisi-sisi yang berhadapan sama panjang dan sejajar, serta memiliki empat sudut siku-siku.',
+            'Ubin C berbentuk belah ketupat; keempat sudutnya pasti siku-siku.'
+          ],
+          correctBS: ['Benar', 'Benar', 'Salah'],
+          pembahasan: 'Ubin A adalah persegi (Benar). Ubin B adalah persegi panjang (Benar). Ubin C adalah belah ketupat yang sudut-sudutnya tidak harus siku-siku (Salah).'
+        },
+        {
+          no: 11,
+          kategori: 'Sedang',
+          jenis: 'PG',
+          kompetensi: 'Geometri dan Pengukuran • Visualisasi Spasial',
+          stimulus: 'Perhatikan susunan gambar kubus satuan berikut:',
+          visualKey: 'q11_cubes',
+          question: 'Gambar manakah yang menunjukkan tampak atas susunan kubus tersebut?',
+          shuffleOptions: false,
+          options: [
+            {
+              text: 'Pilihan A (Bentuk huruf U — 6 persegi)',
+              html: '<svg viewBox="0 0 90 70" width="80" height="62"><g fill="#60a5fa" stroke="#1e3a8a" stroke-width="2"><rect x="15" y="10" width="20" height="20"/><rect x="55" y="10" width="20" height="20"/><rect x="15" y="30" width="20" height="20"/><rect x="35" y="30" width="20" height="20"/><rect x="55" y="30" width="20" height="20"/><rect x="35" y="50" width="20" height="20"/></g></svg>'
+            },
+            {
+              text: 'Pilihan B (5 persegi)',
+              html: '<svg viewBox="0 0 90 70" width="80" height="62"><g fill="#60a5fa" stroke="#1e3a8a" stroke-width="2"><rect x="15" y="15" width="20" height="20"/><rect x="55" y="15" width="20" height="20"/><rect x="15" y="35" width="20" height="20"/><rect x="35" y="35" width="20" height="20"/><rect x="55" y="35" width="20" height="20"/></g></svg>'
+            },
+            {
+              text: 'Pilihan C (6 persegi bergeser)',
+              html: '<svg viewBox="0 0 90 70" width="80" height="62"><g fill="#60a5fa" stroke="#1e3a8a" stroke-width="2"><rect x="15" y="10" width="20" height="20"/><rect x="55" y="10" width="20" height="20"/><rect x="15" y="30" width="20" height="20"/><rect x="35" y="30" width="20" height="20"/><rect x="55" y="30" width="20" height="20"/><rect x="55" y="50" width="20" height="20"/></g></svg>'
+            },
+            {
+              text: 'Pilihan D (5 persegi asimetris)',
+              html: '<svg viewBox="0 0 90 70" width="80" height="62"><g fill="#60a5fa" stroke="#1e3a8a" stroke-width="2"><rect x="15" y="10" width="20" height="20"/><rect x="15" y="30" width="20" height="20"/><rect x="35" y="30" width="20" height="20"/><rect x="55" y="30" width="20" height="20"/><rect x="35" y="50" width="20" height="20"/></g></svg>'
+            }
+          ],
+          correctIndex: 0,
+          pembahasan: 'Jika dilihat lurus dari atas, susunan kubus tersebut menutupi 6 petak dasar yang simetris menyerupai bentuk pada Pilihan A.'
+        },
+        {
+          no: 12,
+          kategori: 'Sedang',
+          jenis: 'PG',
+          kompetensi: 'Geometri dan Pengukuran • Pengukuran Panjang',
+          stimulus: 'Perhatikan gambar pengukuran panjang Pensil A dan Penghapus B menggunakan penggaris centimeter (cm) berikut!',
+          visualKey: 'q12_ruler',
+          question: 'Berdasarkan hasil pengukuran pada gambar di atas, berapakah selisih panjang antara Pensil A dan Penghapus B?',
+          shuffleOptions: true,
+          options: [
+            { text: '2 cm' },
+            { text: '3 cm' },
+            { text: '5 cm' },
+            { text: '15 cm' }
+          ],
+          correctIndex: 1,
+          pembahasan: 'Panjang Pensil A = 11 cm − 2 cm = 9 cm. Panjang Penghapus B = 10 cm − 4 cm = 6 cm. Selisih panjang = 9 cm − 6 cm = 3 cm.'
+        },
+        {
+          no: 13,
+          kategori: 'Sedang',
+          jenis: 'BENAR_SALAH',
+          kompetensi: 'Geometri dan Pengukuran • Konversi Panjang',
+          stimulus: `Hasil pengukuran panjang empat objek di lingkungan sekolah dicatat dalam tabel berikut:
+          <table class="w-full text-xs border-collapse bg-white rounded-xl overflow-hidden border border-slate-200 mt-1">
+            <thead class="bg-blue-100 text-blue-950"><tr><th class="p-2 border border-slate-200 text-left">Nama Objek</th><th class="p-2 border border-slate-200 text-left">Hasil Pengukuran</th></tr></thead>
+            <tbody>
+              <tr><td class="p-2 border border-slate-200">Kapur Tulis</td><td class="p-2 border border-slate-200 font-bold">75 mm</td></tr>
+              <tr><td class="p-2 border border-slate-200">Pensil Warna</td><td class="p-2 border border-slate-200 font-bold">1,5 dm</td></tr>
+              <tr><td class="p-2 border border-slate-200">Tali Bendera</td><td class="p-2 border border-slate-200 font-bold">0,08 hm</td></tr>
+              <tr><td class="p-2 border border-slate-200">Spidol</td><td class="p-2 border border-slate-200 font-bold">14 cm</td></tr>
+            </tbody>
+          </table>`,
+          question: 'Tentukan Benar atau Salah untuk setiap pernyataan berdasarkan informasi tersebut!',
+          statements: [
+            'Kapur tulis merupakan objek yang paling pendek di antara keempat objek tersebut.',
+            'Pensil warna lebih panjang daripada tali bendera.',
+            'Urutan objek dari yang terpanjang ke terpendek adalah Tali Bendera → Pensil Warna → Spidol → Kapur Tulis.'
+          ],
+          correctBS: ['Benar', 'Salah', 'Benar'],
+          pembahasan: 'Konversi ke cm: Kapur = 7,5 cm; Spidol = 14 cm; Pensil Warna = 15 cm; Tali Bendera = 800 cm. Jadi Kapur terpendek (Benar), Pensil warna lebih pendek dari tali bendera (Salah), dan urutan terpanjang ke terpendek tepat (Benar).'
+        },
+        {
+          no: 14,
+          kategori: 'Sedang',
+          jenis: 'BENAR_SALAH',
+          kompetensi: 'Geometri dan Pengukuran • Konversi Volume',
+          stimulus: `Pak Budi menampung minuman tradisional beras kencur dalam tiga jenis wadah seperti tercantum pada tabel berikut:
+          <table class="w-full text-xs border-collapse bg-white rounded-xl overflow-hidden border border-slate-200 mt-1">
+            <thead class="bg-blue-100 text-blue-950"><tr><th class="p-2 border border-slate-200 text-left">Nama Wadah</th><th class="p-2 border border-slate-200 text-left">Volume Cairan</th></tr></thead>
+            <tbody>
+              <tr><td class="p-2 border border-slate-200">Wadah A</td><td class="p-2 border border-slate-200 font-bold">750 mL</td></tr>
+              <tr><td class="p-2 border border-slate-200">Wadah B</td><td class="p-2 border border-slate-200 font-bold">0,003 m³</td></tr>
+              <tr><td class="p-2 border border-slate-200">Wadah C</td><td class="p-2 border border-slate-200 font-bold">2.500 cm³</td></tr>
+            </tbody>
+          </table>`,
+          question: 'Tentukan Benar atau Salah untuk setiap pernyataan berdasarkan informasi tersebut!',
+          statements: [
+            'Volume beras kencur pada Wadah B sama dengan 3 Liter.',
+            'Volume isi Wadah C lebih sedikit daripada volume isi Wadah A.',
+            'Total volume seluruh beras kencur pada ketiga wadah tersebut jika digabungkan adalah 6,25 Liter.'
+          ],
+          correctBS: ['Benar', 'Salah', 'Benar'],
+          pembahasan: 'Wadah A = 0,75 L; Wadah B = 0,003 × 1.000 = 3 L; Wadah C = 2.500 mL = 2,5 L. Total = 0,75 + 3 + 2,5 = 6,25 Liter.'
+        },
+        {
+          no: 15,
+          kategori: 'Mudah',
+          jenis: 'PG',
+          kompetensi: 'Geometri dan Pengukuran • Satuan Volume',
+          stimulus: 'Pak Ahmad memproduksi sirup sebanyak <strong>1,5 daL</strong>. Seluruh sirup tersebut dikemas ke dalam botol-botol kecil berukuran <strong>300 mL</strong>.',
+          question: 'Berapa banyak botol yang diperlukan Pak Ahmad untuk mengemas seluruh sirup tersebut?',
+          shuffleOptions: true,
+          options: [
+            { text: '5 botol' },
+            { text: '50 botol' },
+            { text: '500 botol' },
+            { text: '5.000 botol' }
+          ],
+          correctIndex: 1,
+          pembahasan: '1,5 daL = 1,5 × 10.000 mL = 15.000 mL. Jumlah botol = 15.000 mL ÷ 300 mL = 50 botol.'
+        },
+        {
+          no: 16,
+          kategori: 'Mudah',
+          jenis: 'PG',
+          kompetensi: 'Geometri dan Pengukuran • Pengukuran Berat',
+          stimulus: 'Perhatikan ilustrasi hasil penimbangan Buah A dan Buah B pada timbangan digital berikut ini:',
+          visualKey: 'q16_scales',
+          question: 'Berdasarkan hasil penimbangan tersebut, berapakah selisih berat kedua buah yang dibeli Nana?',
+          shuffleOptions: true,
+          options: [
+            { text: '1.400 gram' },
+            { text: '2.400 gram' },
+            { text: '4.000 gram' },
+            { text: '5.000 gram' }
+          ],
+          correctIndex: 0,
+          pembahasan: 'Berat Buah A = 3.200 gram, berat Buah B = 1.800 gram. Selisih berat = 3.200 − 1.800 = 1.400 gram.'
+        },
+        {
+          no: 17,
+          kategori: 'Sedang',
+          jenis: 'PG_KOMPLEKS',
+          kompetensi: 'Geometri dan Pengukuran • Konversi Berat',
+          stimulus: 'Pak Dev memiliki persediaan <strong>12 kg</strong> beras dan <strong>40 hg</strong> gula merah di warungnya. Pada pagi hari, seorang pembeli membeli <strong>3.500 g</strong> beras dan <strong>150 dag</strong> gula merah. Siang harinya, Pak Dev menambah stok beras dengan membeli lagi sebanyak <strong>50 hg</strong>.',
+          question: 'Berdasarkan transaksi di warung Pak Dev, pilih semua pernyataan yang benar! (Jawaban benar lebih dari satu)',
+          options: [
+            { text: 'Sisa beras setelah transaksi pagi hari adalah 8,5 kg.' },
+            { text: 'Total persediaan beras setelah menambah stok di siang hari adalah 13,5 kg.' },
+            { text: 'Total gabungan sisa beras dan sisa gula merah adalah 15 kg.' }
+          ],
+          correctIndices: [0, 1],
+          pembahasan: 'Beras: 12 kg − 3,5 kg = 8,5 kg (A Benar), ditambah 50 hg (5 kg) = 13,5 kg (B Benar). Gula merah: 40 hg (4 kg) − 150 dag (1,5 kg) = 2,5 kg. Gabungan akhir = 13,5 + 2,5 = 16 kg (C Salah).'
+        },
+        {
+          no: 18,
+          kategori: 'Sedang',
+          jenis: 'PG',
+          kompetensi: 'Geometri dan Pengukuran • Pengukuran Waktu',
+          stimulus: 'Pak Dev mengikuti kerja bakti di sekolah pada pagi hari dimulai pada pukul <strong>07.15</strong> seperti pada jam analog berikut. Kegiatan kerja bakti berlangsung selama <strong>1 jam 40 menit</strong>.',
+          visualKey: 'q18_clock_start',
+          question: 'Gambar jam analog manakah yang menunjukkan waktu kegiatan tersebut selesai?',
+          shuffleOptions: false,
+          options: [
+            { text: 'Pukul 08.15', html: buildAnalogClockSVG(8, 15, 86) },
+            { text: 'Pukul 08.40', html: buildAnalogClockSVG(8, 40, 86) },
+            { text: 'Pukul 08.55', html: buildAnalogClockSVG(8, 55, 86) },
+            { text: 'Pukul 09.15', html: buildAnalogClockSVG(9, 15, 86) }
+          ],
+          correctIndex: 2,
+          pembahasan: 'Waktu mulai 07.15 + durasi 1 jam 40 menit = 08.55 (jarum pendek mendekati angka 9, jarum panjang tepat di angka 11).'
+        },
+        {
+          no: 19,
+          kategori: 'Sukar (HOTS)',
+          jenis: 'BENAR_SALAH',
+          kompetensi: 'Geometri dan Pengukuran • Analisis Alur Waktu',
+          stimulus: 'Siswa Kelas VI SD Purwodadi mengadakan Karya Wisata ke Sragen dan Solo:<br>• Berangkat pukul <strong>07.30 WIB</strong>.<br>• Perjalanan ke Museum Sangiran: <strong>1 1/4 jam</strong>; kegiatan di museum: <strong>60 menit</strong>.<br>• Perjalanan ke Sentra Batik Laweyan: <strong>3/4 jam</strong>; pelatihan membatik: <strong>90 menit</strong>.<br>• Istirahat & makan siang: <strong>1 jam 15 menit</strong>.<br>• Perjalanan pulang ke titik awal: <strong>120 menit</strong>.',
+          question: 'Berdasarkan alur waktu kegiatan tersebut, tentukan kebenaran setiap pernyataan berikut!',
+          statements: [
+            'Peserta tiba di Museum Purbakala Sangiran pada pukul 08.45 WIB.',
+            'Total durasi yang dihabiskan khusus untuk perjalanan (berangkat, melanjutkan perjalanan, dan pulang) adalah 4 jam.',
+            'Seluruh rangkaian kegiatan Karya Wisata tersebut berakhir dan tiba kembali di titik awal pada pukul 15.00 WIB.'
+          ],
+          correctBS: ['Benar', 'Benar', 'Salah'],
+          pembahasan: '07.30 + 1 jam 15 mnt = 08.45 WIB (Benar). Total perjalanan = 75 + 45 + 120 = 240 menit = 4 jam (Benar). Waktu tiba kembali = 08.45 + 1.00 + 0.45 + 1.30 + 1.15 + 2.00 = 15.15 WIB, bukan 15.00 WIB (Salah).'
+        },
+        {
+          no: 20,
+          kategori: 'Sedang',
+          jenis: 'PG',
+          kompetensi: 'Geometri dan Pengukuran • Kecepatan, Jarak, Waktu',
+          stimulus: 'Keluarga Pak Joko berangkat dari rumah menuju tempat wisata sejauh <strong>75 km</strong> pada pukul <strong>07.00 WIB</strong> dengan kecepatan rata-rata <strong>50 km/jam</strong>. Di tengah perjalanan, mereka berhenti untuk sarapan selama <strong>15 menit</strong>.',
+          question: 'Pukul berapa keluarga Pak Joko tiba di tempat tujuan?',
+          shuffleOptions: true,
+          options: [
+            { text: '08.30 WIB' },
+            { text: '08.45 WIB' },
+            { text: '09.00 WIB' },
+            { text: '09.15 WIB' }
+          ],
+          correctIndex: 1,
+          pembahasan: 'Waktu tempuh = 75 km ÷ 50 km/jam = 1,5 jam (1 jam 30 menit). Ditambah sarapan 15 menit = 1 jam 45 menit. Tiba = 07.00 + 1 jam 45 menit = 08.45 WIB.'
+        },
+        {
+          no: 21,
+          kategori: 'Sedang',
+          jenis: 'PG',
+          kompetensi: 'Geometri dan Pengukuran • Keliling Bangun Datar',
+          stimulus: 'Perhatikan gambar bangun trapesium sama kaki ABCD berikut. Diketahui keliling trapesium ABCD adalah <strong>52 cm</strong>.',
+          visualKey: 'q21_trapezoid',
+          question: 'Panjang sisi miring AD adalah ....',
+          shuffleOptions: true,
+          options: [
+            { text: '10 cm' },
+            { text: '20 cm' },
+            { text: '26 cm' },
+            { text: '30 cm' }
+          ],
+          correctIndex: 0,
+          pembahasan: 'Panjang alas AB = 6 + 16 = 22 cm, CD = 10 cm. Keliling = 22 + 10 + 2×AD = 52 → 2×AD = 20 → AD = 10 cm (atau dengan Pythagoras √(6² + 8²) = 10 cm).'
+        },
+        {
+          no: 22,
+          kategori: 'Sedang',
+          jenis: 'BENAR_SALAH',
+          kompetensi: 'Geometri dan Pengukuran • Luas Gabungan Bangun Datar',
+          stimulus: 'Siswa SDN 2 Menduran membuat hiasan dinding berbentuk gabungan sebuah persegi panjang di tengah (120 cm × 80 cm) dan dua segitiga siku-siku yang sama besar di sisi kiri dan kanannya (alas 50 cm, tinggi 80 cm).',
+          visualKey: 'q22_wall_decor',
+          question: 'Berdasarkan hiasan dinding tersebut, tentukan apakah setiap pernyataan berikut Benar atau Salah!',
+          statements: [
+            'Luas bagian tengah hiasan dinding yang berbentuk persegi panjang adalah 9.600 cm².',
+            'Luas total stiker yang dibutuhkan untuk menutup seluruh permukaan hiasan dinding adalah 17.600 cm².',
+            'Luas gabungan kedua bagian samping yang berbentuk segitiga adalah 4.000 cm².'
+          ],
+          correctBS: ['Benar', 'Salah', 'Benar'],
+          pembahasan: 'Luas persegi panjang = 120 × 80 = 9.600 cm² (Benar). Luas 2 segitiga = 2 × (1/2 × 50 × 80) = 4.000 cm² (Benar). Luas total = 9.600 + 4.000 = 13.600 cm², bukan 17.600 cm² (Salah).'
+        },
+        {
+          no: 23,
+          kategori: 'Mudah',
+          jenis: 'PG_KOMPLEKS',
+          kompetensi: 'Geometri dan Pengukuran • Volume Bangun Ruang Gabungan',
+          stimulus: 'Warga Desa Menduran membuat tempat penampungan air yang terdiri atas bagian bawah berbentuk balok (p = 120 cm, l = 50 cm, t = 40 cm) dan bagian atas berbentuk kubus (rusuk s = 50 cm).',
+          visualKey: 'q23_water_tank',
+          question: 'Berdasarkan informasi tersebut, pilihlah semua pernyataan yang benar! (Jawaban benar lebih dari satu)',
+          options: [
+            { text: 'Volume seluruh tempat penampungan air adalah 365 liter.' },
+            { text: 'Volume bagian balok adalah 240.000 cm³.' },
+            { text: 'Volume bagian kubus adalah 125.000 liter.' }
+          ],
+          correctIndices: [0, 1],
+          pembahasan: 'Volume balok = 120 × 50 × 40 = 240.000 cm³ = 240 liter (B Benar). Volume kubus = 50³ = 125.000 cm³ = 125 liter (C Salah). Volume total = 240 + 125 = 365 liter (A Benar).'
+        },
+        {
+          no: 24,
+          kategori: 'Sedang',
+          jenis: 'PG',
+          kompetensi: 'Geometri dan Pengukuran • Hubungan Antar Sudut',
+          stimulus: 'Dua batang bambu penyangga tiang bendera saling berpotongan membentuk empat sudut seperti gambar berikut. Salah satu sudutnya berukuran <strong>65°</strong>.',
+          visualKey: 'q24_bamboo_angle',
+          question: 'Berapakah jumlah besar sudut b dan sudut d?',
+          shuffleOptions: true,
+          options: [
+            { text: '115°' },
+            { text: '130°' },
+            { text: '230°' },
+            { text: '295°' }
+          ],
+          correctIndex: 2,
+          pembahasan: 'Sudut b berpelurus dengan 65° → b = 180° − 65° = 115°. Sudut d bertolak belakang dengan b → d = 115°. Maka b + d = 115° + 115° = 230°.'
+        },
+        {
+          no: 25,
+          kategori: 'Sedang',
+          jenis: 'PG',
+          kompetensi: 'Geometri dan Pengukuran • Penaksiran Ukuran',
+          stimulus: 'Ibu membuat kue untuk acara pertemuan keluarga. Setiap satu loyang kue membutuhkan sekitar <strong>290 gram</strong> tepung terigu. Ibu berencana membuat <strong>8 loyang</strong> kue.',
+          question: 'Berdasarkan cerita tersebut, taksiran terbaik untuk jumlah tepung terigu yang perlu disiapkan Ibu adalah ...',
+          shuffleOptions: true,
+          options: [
+            { text: '1.600 gram' },
+            { text: '2.000 gram' },
+            { text: '2.400 gram' },
+            { text: '2.800 gram' }
+          ],
+          correctIndex: 2,
+          pembahasan: 'Pembulatan 290 gram ke ratusan terdekat adalah 300 gram. Taksiran kebutuhan 8 loyang = 300 × 8 = 2.400 gram.'
+        },
+        {
+          no: 26,
+          kategori: 'Mudah',
+          jenis: 'PG',
+          kompetensi: 'Data • Penyajian Data (Turus ke Tabel Frekuensi)',
+          stimulus: `Pada hari Minggu, Siti mencatat jenis buah yang dibeli di warung Bu Ani menggunakan turus berikut:
+          <table class="w-full text-xs border-collapse bg-white rounded-xl overflow-hidden border border-slate-200 mt-1">
+            <thead class="bg-blue-100 text-blue-950"><tr><th class="p-2 border border-slate-200 text-left">Jenis Buah</th><th class="p-2 border border-slate-200 text-left">Catatan Turus</th></tr></thead>
+            <tbody>
+              <tr><td class="p-2 border border-slate-200 font-bold">Apel</td><td class="p-2 border border-slate-200 font-mono font-bold"><s>||||</s> ||</td></tr>
+              <tr><td class="p-2 border border-slate-200 font-bold">Jeruk</td><td class="p-2 border border-slate-200 font-mono font-bold"><s>||||</s> <s>||||</s></td></tr>
+              <tr><td class="p-2 border border-slate-200 font-bold">Mangga</td><td class="p-2 border border-slate-200 font-mono font-bold"><s>||||</s> ||</td></tr>
+              <tr><td class="p-2 border border-slate-200 font-bold">Anggur</td><td class="p-2 border border-slate-200 font-mono font-bold">|||</td></tr>
+            </tbody>
+          </table>`,
+          question: 'Tabel frekuensi yang tepat untuk data tersebut adalah ....',
+          shuffleOptions: true,
+          options: [
+            { text: 'Apel = 7, Jeruk = 10, Mangga = 7, Anggur = 3' },
+            { text: 'Apel = 6, Jeruk = 10, Mangga = 8, Anggur = 3' },
+            { text: 'Apel = 8, Jeruk = 9, Mangga = 7, Anggur = 3' },
+            { text: 'Apel = 7, Jeruk = 8, Mangga = 7, Anggur = 3' }
+          ],
+          correctIndex: 0,
+          pembahasan: 'Setiap satu ikat turus bernilai 5: Apel = 5 + 2 = 7; Jeruk = 5 + 5 = 10; Mangga = 5 + 2 = 7; Anggur = 3.'
+        },
+        {
+          no: 27,
+          kategori: 'Sedang',
+          jenis: 'BENAR_SALAH',
+          kompetensi: 'Data • Membaca Piktogram',
+          stimulus: 'Perhatikan piktogram berikut yang menunjukkan jumlah buku yang dipinjam siswa di perpustakaan sekolah selama satu minggu!',
+          visualKey: 'q27_pictogram_books',
+          question: 'Berdasarkan piktogram tersebut, tentukan Benar atau Salah untuk setiap pernyataan berikut!',
+          statements: [
+            'Buku cerita yang dipinjam adalah 15 buku.',
+            'Buku sains yang dipinjam adalah 15 buku.',
+            'Buku komik yang dipinjam adalah 5 buku.'
+          ],
+          correctBS: ['Benar', 'Benar', 'Salah'],
+          pembahasan: '1 simbol = 5 buku. Buku cerita = 3 × 5 = 15 (Benar); Buku sains = 3 × 5 = 15 (Benar); Buku komik = 2 × 5 = 10 buku, bukan 5 buku (Salah).'
+        },
+        {
+          no: 28,
+          kategori: 'Mudah',
+          jenis: 'PG',
+          kompetensi: 'Data • Interpretasi Tabel & Piktogram',
+          stimulus: 'Perhatikan tabel piktogram hasil penjualan buah di Toko "Segar Manis" selama satu minggu berikut:',
+          visualKey: 'q28_pictogram_fruit',
+          question: 'Berdasarkan tabel di atas, jenis buah yang memiliki jumlah penjualan tertinggi selama satu minggu adalah ....',
+          shuffleOptions: true,
+          options: [
+            { text: 'Apel' },
+            { text: 'Pisang' },
+            { text: 'Jeruk' },
+            { text: 'Mangga' }
+          ],
+          correctIndex: 2,
+          pembahasan: 'Penjualan tertinggi adalah buah Jeruk sebanyak 6 simbol utuh × 10 kg = 60 kg.'
+        },
+        {
+          no: 29,
+          kategori: 'Sedang',
+          jenis: 'PG',
+          kompetensi: 'Data • Penggunaan Data Tabel',
+          stimulus: `Toko Roti "Rasa Lezat" mencatat penggunaan tepung terigu harian (harga 1 kg = <strong>Rp12.000,00</strong>):
+          <table class="w-full text-xs border-collapse bg-white rounded-xl overflow-hidden border border-slate-200 mt-1">
+            <thead class="bg-amber-100 text-amber-950"><tr><th class="p-1.5 border border-slate-200">Hari</th><th class="p-1.5 border border-slate-200">Senin</th><th class="p-1.5 border border-slate-200">Selasa</th><th class="p-1.5 border border-slate-200">Rabu</th><th class="p-1.5 border border-slate-200">Kamis</th><th class="p-1.5 border border-slate-200">Jumat</th><th class="p-1.5 border border-slate-200">Sabtu</th><th class="p-1.5 border border-slate-200">Minggu</th></tr></thead>
+            <tbody><tr class="text-center font-bold"><td class="p-1.5 border border-slate-200 bg-slate-50">Terigu (kg)</td><td class="p-1.5 border border-slate-200">12</td><td class="p-1.5 border border-slate-200">10</td><td class="p-1.5 border border-slate-200">15</td><td class="p-1.5 border border-slate-200">11</td><td class="p-1.5 border border-slate-200">12</td><td class="p-1.5 border border-slate-200">12</td><td class="p-1.5 border border-slate-200">10</td></tr></tbody>
+          </table>`,
+          question: 'Berapakah total biaya yang harus dikeluarkan oleh Toko Roti "Rasa Lezat" untuk membeli tepung terigu selama 5 hari kerja (Senin–Jumat) tersebut?',
+          shuffleOptions: true,
+          options: [
+            { text: 'Rp600.000,00' },
+            { text: 'Rp720.000,00' },
+            { text: 'Rp740.000,00' },
+            { text: 'Rp840.000,00' }
+          ],
+          correctIndex: 1,
+          pembahasan: 'Total kebutuhan Senin–Jumat = 12 + 10 + 15 + 11 + 12 = 60 kg. Total biaya = 60 × Rp12.000,00 = Rp720.000,00.'
+        },
+        {
+          no: 30,
+          kategori: 'Sedang',
+          jenis: 'BENAR_SALAH',
+          kompetensi: 'Data • Analisis Perbandingan Tarif',
+          stimulus: `Pak Doni membandingkan dua opsi jasa pengiriman ekspedisi dengan skema tarif sebagai berikut:
+          <table class="w-full text-xs border-collapse bg-white rounded-xl overflow-hidden border border-slate-200 mt-1">
+            <thead class="bg-blue-100 text-blue-950"><tr><th class="p-2 border border-slate-200 text-left">Jasa Ekspedisi</th><th class="p-2 border border-slate-200 text-left">Biaya Dasar (Tetap)</th><th class="p-2 border border-slate-200 text-left">Biaya per kg</th></tr></thead>
+            <tbody>
+              <tr><td class="p-2 border border-slate-200 font-bold">Ekspedisi A</td><td class="p-2 border border-slate-200">Rp15.000,00</td><td class="p-2 border border-slate-200">Rp4.000,00 / kg</td></tr>
+              <tr><td class="p-2 border border-slate-200 font-bold">Ekspedisi B</td><td class="p-2 border border-slate-200">Rp27.000,00</td><td class="p-2 border border-slate-200">Rp2.000,00 / kg</td></tr>
+            </tbody>
+          </table>`,
+          question: 'Berdasarkan data tarif pengiriman di atas, tentukan apakah setiap pernyataan berikut Benar atau Salah!',
+          statements: [
+            'Untuk pengiriman paket seberat 3 kg, Ekspedisi A lebih murah dibanding Ekspedisi B.',
+            'Untuk pengiriman paket seberat 8 kg, total biaya pengiriman di Ekspedisi A dan Ekspedisi B adalah sama besar.',
+            'Jika berat paket yang dikirim adalah 10 kg, maka Ekspedisi B merupakan pilihan yang paling hemat biaya (efisien).'
+          ],
+          correctBS: ['Benar', 'Salah', 'Benar'],
+          pembahasan: '3 kg: A = 15rb + 12rb = 27rb, B = 27rb + 6rb = 33rb (A lebih murah → Benar). 8 kg: A = 15rb + 32rb = 47rb, B = 27rb + 16rb = 43rb (tidak sama → Salah). 10 kg: A = 55rb, B = 47rb (B lebih hemat → Benar).'
+        }
+      ];
+
+      /* =========================================================================
+         E. PRNG DETERMINISTIK (CYRB128 + MULBERRY32) UNTUK PENGACAKAN PER LOGIN
+         ========================================================================= */
+      function cyrb128(str) {
+        let h1 = 1779033703, h2 = 3144134277, h3 = 1013904242, h4 = 2773480762;
+        for (let i = 0, k; i < str.length; i++) {
+          k = str.charCodeAt(i);
+          h1 = h2 ^ Math.imul(h1 ^ k, 597399067);
+          h2 = h3 ^ Math.imul(h2 ^ k, 2869860233);
+          h3 = h4 ^ Math.imul(h3 ^ k, 951274213);
+          h4 = h1 ^ Math.imul(h4 ^ k, 2716044179);
+        }
+        h1 = Math.imul(h3 ^ (h1 >>> 18), 597399067);
+        h2 = Math.imul(h4 ^ (h2 >>> 22), 2869860233);
+        h3 = Math.imul(h1 ^ (h3 >>> 17), 951274213);
+        h4 = Math.imul(h2 ^ (h4 >>> 19), 2716044179);
+        return [(h1 ^ h2 ^ h3 ^ h4) >>> 0, (h2 ^ h1) >>> 0, (h3 ^ h1) >>> 0, (h4 ^ h1) >>> 0];
+      }
+
+      function mulberry32(a) {
+        return function () {
+          let t = a += 0x6D2B79F5;
+          t = Math.imul(t ^ t >>> 15, t | 1);
+          t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+          return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        };
+      }
+
+      function seededShuffle(array, randFn) {
+        const arr = array.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(randFn() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function buildShuffledTrailForStudent(nisn, nama, sekolah) {
+        const seedStr = `${nisn.trim()}|${nama.trim().toLowerCase()}|${sekolah.trim().toLowerCase()}`;
+        const seed = cyrb128(seedStr)[0];
+        const rand = mulberry32(seed);
+
+        const shuffledQuestions = seededShuffle(QUESTION_BANK, rand);
+
+        return shuffledQuestions.map((q, idx) => {
+          const coord = MAP_COORDINATES[idx];
+          const cloned = JSON.parse(JSON.stringify(q));
+          cloned.cpIndex = idx; // 0..29
+          cloned.cpNumber = idx + 1; // 1..30
+          cloned.x = coord.x;
+          cloned.y = coord.y;
+          cloned.zone = coord.zone;
+
+          // Acak urutan opsi pada soal PG teks/angka
+          if (cloned.jenis === 'PG' && cloned.shuffleOptions && Array.isArray(cloned.options)) {
+            const indexedOpts = cloned.options.map((opt, oIdx) => ({
+              opt,
+              isCorrect: oIdx === cloned.correctIndex
+            }));
+            const shuffledOpts = seededShuffle(indexedOpts, rand);
+            cloned.options = shuffledOpts.map(item => item.opt);
+            cloned.correctIndex = shuffledOpts.findIndex(item => item.isCorrect);
+          }
+          return cloned;
+        });
+      }
+
+      /* =========================================================================
+         F. STATE APLIKASI & TIMER
+         ========================================================================= */
+      let session = null; // Menyimpan sesi aktif siswa
+      let trailCheckpoints = []; // 30 checkpoint hasil acakan siswa saat ini
+      let activeModalCpIdx = null;
+      let zoneFilter = 'all';
+      let timerInterval = null;
+      let isAvatarMoving = false;
+      let lastCompletedRecord = null;
+
+      // State Pan & Zoom Peta
+      const view = {
+        scale: 0.78,
+        x: 60,
+        y: 20,
+        minScale: 0.5,
+        maxScale: 2.2,
+        isDragging: false,
+        hasMoved: false,
+        startX: 0,
+        startY: 0
+      };
+
+      /* =========================================================================
+         G. INISIALISASI & LOGIN SISWA
+         ========================================================================= */
+      function initApp() {
+        populateSchoolDatalist();
+        checkExistingSession();
+        bindEvents();
+      }
+
+      function populateSchoolDatalist() {
+        const rekap = loadRekapList();
+        const schools = new Set(['SDN 2 Menduran', 'SDN 1 Purwodadi', 'SDN 3 Godong', 'SDN 1 Tanjungrejo']);
+        rekap.forEach(r => { if (r.sekolah) schools.add(r.sekolah); });
+        const dl = document.getElementById('sekolah-datalist');
+        dl.innerHTML = [...schools].map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
+      }
+
+      function checkExistingSession() {
+        try {
+          const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved && saved.nisn && saved.nama && saved.sekolah && !saved.submitted) {
+            const rem = Math.max(0, Math.floor((saved.endTime - Date.now()) / 1000));
+            if (rem > 0) {
+              const box = document.getElementById('resume-session-box');
+              document.getElementById('resume-session-info').textContent =
+                `${saved.nama} (${saved.nisn}) • ${saved.sekolah} • Sisa ${formatSeconds(rem)}`;
+              box.classList.remove('hidden');
+              document.getElementById('btn-resume-session').onclick = () => resumeSavedSession(saved);
+            } else {
+              // Waktu sesi sebelumnya sudah habis saat tertutup -> auto submit
+              localStorage.removeItem(SESSION_STORAGE_KEY);
+            }
+          }
+        } catch (e) { /* Abaikan error storage */ }
+      }
+
+      function startNewStudentSession(nisn, nama, sekolah, avatar) {
+        const now = Date.now();
+        session = {
+          nisn,
+          nama,
+          sekolah,
+          avatar: avatar || '🧭',
+          startTime: now,
+          endTime: now + EXAM_DURATION_SEC * 1000,
+          currentIndex: 0,
+          answers: {}, // key: question.no (1..30), value: jawaban siswa
+          submitted: false
+        };
+        saveSession();
+        enterGameWorkspace();
+      }
+
+      function resumeSavedSession(saved) {
+        session = saved;
+        enterGameWorkspace();
+        showToast(`Sesi dilanjutkan untuk ${session.nama}!`, '⏳');
+      }
+
+      function saveSession() {
+        if (!session) return;
+        try {
+          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+        } catch (e) { /* Abaikan */ }
+      }
+
+      function enterGameWorkspace() {
+        trailCheckpoints = buildShuffledTrailForStudent(session.nisn, session.nama, session.sekolah);
+
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('result-modal').classList.add('hidden');
+        document.getElementById('game-header').classList.remove('hidden');
+        document.getElementById('game-workspace').classList.remove('hidden');
+
+        document.getElementById('hud-avatar').textContent = session.avatar;
+        document.getElementById('hud-name').textContent = session.nama;
+        document.getElementById('hud-meta').textContent = `NISN: ${session.nisn} • ${session.sekolah}`;
+        document.getElementById('map-avatar-emoji').textContent = session.avatar;
+
+        startCountdownTimer();
+        renderAll();
+
+        const activeCp = trailCheckpoints[session.currentIndex] || trailCheckpoints[0];
+        focusOnPoint(activeCp.x, activeCp.y, 0.95);
+      }
+
+      /* =========================================================================
+         H. TIMER HITUNG MUNDUR 90 MENIT (5400 DETIK)
+         ========================================================================= */
+      function formatSeconds(totalSec) {
+        const s = Math.max(0, totalSec);
+        const mins = Math.floor(s / 60);
+        const secs = s % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function startCountdownTimer() {
+        stopCountdownTimer();
+        updateTimerUI();
+        timerInterval = setInterval(updateTimerUI, 1000);
+      }
+
+      function stopCountdownTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function updateTimerUI() {
+        if (!session || session.submitted) return;
+        const remaining = Math.max(0, Math.ceil((session.endTime - Date.now()) / 1000));
+        const timerEl = document.getElementById('hud-timer');
+        const boxEl = document.getElementById('hud-timer-box');
+        timerEl.textContent = formatSeconds(remaining);
+
+        if (remaining <= 120) {
+          boxEl.className = 'flex items-center gap-1.5 bg-rose-100 border border-rose-400 px-3 py-1.5 rounded-xl animate-pulse';
+          timerEl.className = 'text-xs sm:text-sm font-extrabold text-rose-800 tabular-nums';
+        } else if (remaining <= 600) {
+          boxEl.className = 'flex items-center gap-1.5 bg-amber-100 border border-amber-400 px-3 py-1.5 rounded-xl';
+          timerEl.className = 'text-xs sm:text-sm font-extrabold text-amber-900 tabular-nums';
+        } else {
+          boxEl.className = 'flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl';
+          timerEl.className = 'text-xs sm:text-sm font-extrabold text-slate-800 tabular-nums';
+        }
+
+        if (remaining <= 0) {
+          stopCountdownTimer();
+          showToast('Waktu 90 menit telah habis! Jawaban dikumpulkan otomatis.', '⏰');
+          finalizeAndSubmitExam(true);
+        }
+      }
+
+      /* =========================================================================
+         I. RENDER PETA 30 CHECKPOINT, RUTE, SIDEBAR & HUD
+         ========================================================================= */
+      function isQuestionAnswered(qNo) {
+        if (!session || !session.answers) return false;
+        const ans = session.answers[qNo];
+        if (ans === undefined || ans === null) return false;
+        if (Array.isArray(ans)) {
+          // Untuk PG_KOMPLEKS minimal 1 dipilih, untuk BENAR_SALAH semua pernyataan harus terisi
+          return ans.length > 0 && ans.every(v => v !== null && v !== undefined && v !== '');
+        }
+        return true;
+      }
+
+      function countAnsweredCheckpoints() {
+        return trailCheckpoints.filter(cp => isQuestionAnswered(cp.no)).length;
+      }
+
+      function getCpStatus(idx) {
+        const cp = trailCheckpoints[idx];
+        if (!cp) return 'locked';
+        if (isQuestionAnswered(cp.no)) return 'completed';
+        if (idx === session.currentIndex) return 'active';
+        return 'locked';
+      }
+
+      function renderHUD() {
+        const total = trailCheckpoints.length;
+        const answered = countAnsweredCheckpoints();
+        const pct = Math.round((answered / total) * 100);
+
+        document.getElementById('hud-progress-text').textContent = `${answered} / ${total}`;
+        document.getElementById('hud-progress-mobile').textContent = `${answered}/${total}`;
+        document.getElementById('hud-progress-bar').style.width = `${pct}%`;
+
+        const ctaText = document.getElementById('floating-cta-text');
+        if (answered >= total) {
+          ctaText.textContent = 'Semua Selesai! Kumpulkan Ujian 🏆';
+        } else {
+          ctaText.textContent = `Kerjakan Checkpoint ${session.currentIndex + 1}`;
+        }
+      }
+
+      function renderSidebar() {
+        const listEl = document.getElementById('checkpoint-list');
+        listEl.innerHTML = '';
+
+        trailCheckpoints.forEach((cp, idx) => {
+          if (zoneFilter !== 'all' && String(cp.zone) !== zoneFilter) return;
+
+          const status = getCpStatus(idx);
+          const card = document.createElement('div');
+          card.className = `p-2.5 rounded-2xl border transition-all ${
+            status === 'active'
+              ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-400/20 cursor-pointer'
+              : status === 'completed'
+                ? 'bg-emerald-50/70 border-emerald-200 hover:border-emerald-400 cursor-pointer'
+                : 'bg-slate-50 border-slate-200 opacity-70 cursor-not-allowed'
+          }`;
+
+          const badgeHtml = status === 'completed'
+            ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">✓ Dijawab</span>'
+            : status === 'active'
+              ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-white">Aktif</span>'
+              : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-500">🔒</span>';
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-extrabold flex-shrink-0 ${
+                  status === 'completed' ? 'bg-emerald-500 text-white' :
+                  status === 'active' ? 'bg-amber-500 text-white' : 'bg-slate-300 text-slate-600'
+                }">${cp.cpNumber}</div>
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold text-slate-800 truncate">Checkpoint ${cp.cpNumber}</div>
+                  <div class="text-[10px] text-slate-500 truncate">Zona ${cp.zone} • ${cp.jenis.replace('_', ' ')}</div>
+                </div>
+              </div>
+              ${badgeHtml}
+            </div>
+          `;
+
+          card.addEventListener('click', () => {
+            if (status === 'locked') {
+              showToast(`Selesaikan Checkpoint ${session.currentIndex + 1} terlebih dahulu!`, '🔒');
+            } else {
+              closeMobileDrawer();
+              focusOnPoint(cp.x, cp.y, 1.0);
+              openCheckpointModal(idx);
+            }
+          });
+
+          listEl.appendChild(card);
+        });
+      }
+
+      function renderMap() {
+        const routeLayer = document.getElementById('route-layer');
+        const markersLayer = document.getElementById('markers-layer');
+        routeLayer.innerHTML = '';
+        markersLayer.innerHTML = '';
+
+        // 1. Garis rute CP 1 -> CP 30
+        for (let i = 0; i < trailCheckpoints.length - 1; i++) {
+          const a = trailCheckpoints[i];
+          const b = trailCheckpoints[i + 1];
+          const done = isQuestionAnswered(a.no);
+
+          const mx = (a.x + b.x) / 2;
+          const my = (a.y + b.y) / 2 - 16;
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke-linecap', 'round');
+
+          if (done) {
+            path.setAttribute('stroke', '#10b981');
+            path.setAttribute('stroke-width', '4.5');
+          } else {
+            path.setAttribute('stroke', '#64748b');
+            path.setAttribute('stroke-width', '3');
+            path.setAttribute('class', 'route-dashed');
+            path.setAttribute('opacity', '0.65');
+          }
+          routeLayer.appendChild(path);
+        }
+
+        // 2. Pin Marker 1-30
+        trailCheckpoints.forEach((cp, idx) => {
+          const status = getCpStatus(idx);
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('transform', `translate(${cp.x}, ${cp.y})`);
+          g.style.cursor = status === 'locked' ? 'not-allowed' : 'pointer';
+
+          const fill = status === 'completed' ? '#10b981' : status === 'active' ? '#f59e0b' : '#94a3b8';
+
+          if (status === 'active') {
+            const pulse = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            pulse.setAttribute('cx', '0');
+            pulse.setAttribute('cy', '-22');
+            pulse.setAttribute('r', '17');
+            pulse.setAttribute('fill', '#f59e0b');
+            pulse.setAttribute('class', 'pulse-ring');
+            g.appendChild(pulse);
+          }
+
+          const pin = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          pin.setAttribute('d', 'M 0 0 C -13 -13 -17 -22 -17 -29 A 17 17 0 1 1 17 -29 C 17 -22 13 -13 0 0 Z');
+          pin.setAttribute('fill', fill);
+          pin.setAttribute('stroke', '#ffffff');
+          pin.setAttribute('stroke-width', '2.5');
+          pin.setAttribute('filter', 'url(#pinShadow)');
+          g.appendChild(pin);
+
+          const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('x', '0');
+          txt.setAttribute('y', '-24');
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('fill', '#ffffff');
+          txt.setAttribute('font-size', '12.5');
+          txt.setAttribute('font-weight', '800');
+          txt.textContent = status === 'completed' ? '✓' : cp.cpNumber;
+          g.appendChild(txt);
+
+          g.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (status === 'locked') {
+              showToast(`Selesaikan Checkpoint ${session.currentIndex + 1} terlebih dahulu!`, '🔒');
+            } else {
+              openCheckpointModal(idx);
+            }
+          });
+
+          markersLayer.appendChild(g);
+        });
+
+        // Posisikan avatar di checkpoint aktif saat tidak sedang bergerak
+        if (!isAvatarMoving && trailCheckpoints[session.currentIndex]) {
+          const cur = trailCheckpoints[session.currentIndex];
+          document.getElementById('player-avatar-group').setAttribute('transform', `translate(${cur.x}, ${cur.y})`);
+        }
+      }
+
+      function renderAll() {
+        renderHUD();
+        renderSidebar();
+        renderMap();
+      }
+
+      /* =========================================================================
+         J. ANIMASI PERGERAKAN AVATAR & INTERAKSI PETA
+         ========================================================================= */
+      function animateAvatar(fromCp, toCp, onComplete) {
+        isAvatarMoving = true;
+        const avatarGroup = document.getElementById('player-avatar-group');
+        const duration = 650;
+        const start = performance.now();
+        const mx = (fromCp.x + toCp.x) / 2;
+        const my = (fromCp.y + toCp.y) / 2 - 16;
+
+        function step(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          const inv = 1 - ease;
+          const x = inv * inv * fromCp.x + 2 * inv * ease * mx + ease * ease * toCp.x;
+          const y = inv * inv * fromCp.y + 2 * inv * ease * my + ease * ease * toCp.y;
+          avatarGroup.setAttribute('transform', `translate(${x}, ${y})`);
+          if (t < 1) {
+            requestAnimationFrame(step);
+          } else {
+            isAvatarMoving = false;
+            if (onComplete) onComplete();
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      function applyMapTransform() {
+        document.getElementById('map-viewport').setAttribute('transform', `translate(${view.x}, ${view.y}) scale(${view.scale})`);
+      }
+
+      function focusOnPoint(px, py, targetScale = null) {
+        if (targetScale) view.scale = targetScale;
+        view.x = 800 - px * view.scale;
+        view.y = 550 - py * view.scale;
+        applyMapTransform();
+      }
+
+      function resetMapView() {
+        view.scale = 0.72;
+        view.x = 220;
+        view.y = 140;
+        applyMapTransform();
+      }
+
+      /* =========================================================================
+         K. MODAL SOAL CHECKPOINT (PG, PG_KOMPLEKS, BENAR_SALAH)
+         ========================================================================= */
+      function openCheckpointModal(idx) {
+        const cp = trailCheckpoints[idx];
+        if (!cp) return;
+        activeModalCpIdx = idx;
+
+        document.getElementById('cp-modal-badge-num').textContent = `Checkpoint ${cp.cpNumber} / 30 (Zona ${cp.zone})`;
+        const typeLabel = cp.jenis === 'PG' ? 'Pilihan Ganda' : cp.jenis === 'PG_KOMPLEKS' ? 'PG Kompleks (Pilih > 1)' : 'Benar / Salah';
+        document.getElementById('cp-modal-badge-type').textContent = typeLabel;
+        document.getElementById('cp-modal-badge-cat').textContent = cp.kategori;
+        document.getElementById('cp-modal-title').textContent = cp.kompetensi;
+
+        document.getElementById('cp-stimulus-text').innerHTML = cp.stimulus;
+        document.getElementById('cp-stimulus-visual').innerHTML = cp.visualKey ? getQuestionVisualSVG(cp.visualKey) : '';
+        document.getElementById('cp-question-text').textContent = cp.question;
+
+        const answerArea = document.getElementById('cp-answer-area');
+        answerArea.innerHTML = '';
+        const existingAns = session.answers[cp.no];
+
+        if (cp.jenis === 'PG') {
+          const letters = ['A', 'B', 'C', 'D'];
+          cp.options.forEach((opt, oIdx) => {
+            const isSelected = existingAns === oIdx;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `pg-opt-btn w-full text-left p-3 sm:p-3.5 rounded-2xl border-2 transition flex items-center gap-3 text-xs sm:text-sm font-semibold ${
+              isSelected ? 'border-blue-600 bg-blue-50 text-blue-950 shadow-sm' : 'border-slate-200 hover:border-blue-400 bg-white text-slate-800'
+            }`;
+            btn.dataset.optIdx = oIdx;
+            btn.innerHTML = `
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold flex-shrink-0 ${
+                isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
+              }">${letters[oIdx]}</span>
+              <div class="flex-1 space-y-1.5">
+                <div>${opt.text}</div>
+                ${opt.html ? `<div class="pt-1">${opt.html}</div>` : ''}
+              </div>
+            `;
+            btn.addEventListener('click', () => {
+              session.answers[cp.no] = oIdx;
+              saveSession();
+              openCheckpointModal(idx); // Re-render seleksi aktif
+            });
+            answerArea.appendChild(btn);
+          });
+        } else if (cp.jenis === 'PG_KOMPLEKS') {
+          const selectedArr = Array.isArray(existingAns) ? existingAns.slice() : [];
+          const letters = ['A', 'B', 'C', 'D'];
+          cp.options.forEach((opt, oIdx) => {
+            const checked = selectedArr.includes(oIdx);
+            const label = document.createElement('label');
+            label.className = `w-full p-3.5 rounded-2xl border-2 transition flex items-start gap-3 cursor-pointer text-xs sm:text-sm font-semibold ${
+              checked ? 'border-blue-600 bg-blue-50 text-blue-950' : 'border-slate-200 hover:border-blue-300 bg-white text-slate-800'
+            }`;
+            label.innerHTML = `
+              <input type="checkbox" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-blue-600 rounded flex-shrink-0" />
+              <span><strong>[${letters[oIdx]}]</strong> ${opt.text}</span>
+            `;
+            label.querySelector('input').addEventListener('change', (e) => {
+              let next = Array.isArray(session.answers[cp.no]) ? session.answers[cp.no].slice() : [];
+              if (e.target.checked) {
+                if (!next.includes(oIdx)) next.push(oIdx);
+              } else {
+                next = next.filter(v => v !== oIdx);
+              }
+              next.sort((a, b) => a - b);
+              session.answers[cp.no] = next;
+              saveSession();
+              openCheckpointModal(idx);
+            });
+            answerArea.appendChild(label);
+          });
+        } else if (cp.jenis === 'BENAR_SALAH') {
+          const curBS = Array.isArray(existingAns) && existingAns.length === cp.statements.length
+            ? existingAns.slice()
+            : new Array(cp.statements.length).fill('');
+
+          const tableWrap = document.createElement('div');
+          tableWrap.className = 'border border-slate-200 rounded-2xl overflow-hidden';
+          let rowsHtml = '';
+          cp.statements.forEach((stmt, sIdx) => {
+            const val = curBS[sIdx];
+            rowsHtml += `
+              <tr class="border-t border-slate-200 bg-white">
+                <td class="p-3 text-xs sm:text-sm font-medium text-slate-800"><strong>[${String.fromCharCode(65 + sIdx)}]</strong> ${stmt}</td>
+                <td class="p-2 text-center w-20">
+                  <button type="button" data-sidx="${sIdx}" data-val="Benar" class="bs-btn w-full py-1.5 rounded-lg text-xs font-extrabold border transition ${
+                    val === 'Benar' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-emerald-50'
+                  }">Benar</button>
+                </td>
+                <td class="p-2 text-center w-20">
+                  <button type="button" data-sidx="${sIdx}" data-val="Salah" class="bs-btn w-full py-1.5 rounded-lg text-xs font-extrabold border transition ${
+                    val === 'Salah' ? 'bg-rose-600 text-white border-rose-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-rose-50'
+                  }">Salah</button>
+                </td>
+              </tr>
+            `;
+          });
+          tableWrap.innerHTML = `
+            <table class="w-full border-collapse">
+              <thead class="bg-slate-100 text-[11px] font-extrabold text-slate-700">
+                <tr><th class="p-2.5 text-left">Pernyataan</th><th class="p-2.5 text-center">Benar</th><th class="p-2.5 text-center">Salah</th></tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          `;
+          tableWrap.querySelectorAll('.bs-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const sIdx = Number(btn.dataset.sidx);
+              const val = btn.dataset.val;
+              curBS[sIdx] = val;
+              session.answers[cp.no] = curBS;
+              saveSession();
+              openCheckpointModal(idx);
+            });
+          });
+          answerArea.appendChild(tableWrap);
+        }
+
+        // Atur tombol footer modal
+        document.getElementById('btn-prev-cp-modal').disabled = idx === 0;
+        document.getElementById('btn-prev-cp-modal').classList.toggle('opacity-40', idx === 0);
+
+        const btnAdvance = document.getElementById('btn-save-advance');
+        if (idx === trailCheckpoints.length - 1) {
+          btnAdvance.textContent = 'Simpan & Selesaikan Ujian 🏆';
+          btnAdvance.className = 'flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-600/25 transition';
+        } else {
+          btnAdvance.textContent = `Simpan & Lanjut ke CP ${idx + 2} →`;
+          btnAdvance.className = 'flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-blue-600/25 transition';
+        }
+
+        document.getElementById('checkpoint-modal').classList.remove('hidden');
+      }
+
+      function handleSaveAndAdvance() {
+        const cp = trailCheckpoints[activeModalCpIdx];
+        if (!cp) return;
+
+        if (!isQuestionAnswered(cp.no)) {
+          showToast('Silakan pilih jawaban lengkap sebelum melanjutkan!', '⚠️');
+          return;
+        }
+
+        document.getElementById('checkpoint-modal').classList.add('hidden');
+        saveSession();
+
+        // Jika ini checkpoint terakhir (CP 30)
+        if (activeModalCpIdx >= trailCheckpoints.length - 1) {
+          renderAll();
+          showConfirm(
+            'Kumpulkan Jawaban Ujian?',
+            'Kamu telah mencapai Checkpoint 30. Apakah yakin ingin mengakhiri ujian dan merekap nilai akhir sekarang?',
+            () => finalizeAndSubmitExam(false)
+          );
+          return;
+        }
+
+        // Maju ke checkpoint berikutnya
+        const nextIdx = activeModalCpIdx + 1;
+        const fromCp = trailCheckpoints[activeModalCpIdx];
+        const toCp = trailCheckpoints[nextIdx];
+
+        if (nextIdx > session.currentIndex) {
+          session.currentIndex = nextIdx;
+          saveSession();
+        }
+
+        renderAll();
+        focusOnPoint(toCp.x, toCp.y);
+        animateAvatar(fromCp, toCp, () => {
+          showToast(`Berhasil! Maju ke Checkpoint ${nextIdx + 1}.`, '🚩');
+        });
+      }
+
+      /* =========================================================================
+         L. PENILAIAN, REKAP KOLEKTIF & EKSPOR SPREADSHEET (.XLSX)
+         ========================================================================= */
+      function evaluateQuestion(q, studentAns) {
+        if (q.jenis === 'PG') {
+          const isCorrect = studentAns === q.correctIndex;
+          const letter = typeof studentAns === 'number' ? ['A', 'B', 'C', 'D'][studentAns] : '-';
+          const correctLetter = ['A', 'B', 'C', 'D'][q.correctIndex];
+          return { isCorrect, studentText: letter, correctText: correctLetter };
+        }
+        if (q.jenis === 'PG_KOMPLEKS') {
+          const arr = Array.isArray(studentAns) ? studentAns.slice().sort() : [];
+          const exp = q.correctIndices.slice().sort();
+          const isCorrect = arr.length === exp.length && arr.every((v, i) => v === exp[i]);
+          const letters = ['A', 'B', 'C', 'D'];
+          return {
+            isCorrect,
+            studentText: arr.length ? arr.map(i => letters[i]).join(',') : '-',
+            correctText: exp.map(i => letters[i]).join(',')
+          };
+        }
+        if (q.jenis === 'BENAR_SALAH') {
+          const arr = Array.isArray(studentAns) ? studentAns : [];
+          const isCorrect = arr.length === q.correctBS.length && arr.every((v, i) => v === q.correctBS[i]);
+          return {
+            isCorrect,
+            studentText: arr.length ? arr.map(v => v ? v[0] : '-').join(',') : '-',
+            correctText: q.correctBS.map(v => v[0]).join(',')
+          };
+        }
+        return { isCorrect: false, studentText: '-', correctText: '-' };
+      }
+
+      function getPredikat(score) {
+        if (score >= 90) return 'Sangat Baik (A)';
+        if (score >= 80) return 'Baik (B)';
+        if (score >= 70) return 'Cukup (C)';
+        return 'Perlu Bimbingan (D)';
+      }
+
+      function finalizeAndSubmitExam(isAutoSubmit = false) {
+        if (!session || session.submitted) return;
+        stopCountdownTimer();
+        session.submitted = true;
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+
+        const elapsedSec = Math.min(EXAM_DURATION_SEC, Math.max(1, Math.floor((Date.now() - session.startTime) / 1000)));
+        const durationText = formatSeconds(elapsedSec);
+
+        // Evaluasi seluruh 30 soal urut nomor bank soal asli (1..30)
+        let correctCount = 0;
+        const answersByNumber = {};
+        const scoreMatrixByNumber = {};
+        const reviewItems = [];
+
+        QUESTION_BANK.forEach(q => {
+          // Cari soal acakan milik siswa untuk membaca opsi PG yang diacak
+          const studentQ = trailCheckpoints.find(item => item.no === q.no) || q;
+          const rawAns = session.answers[q.no];
+          const evalRes = evaluateQuestion(studentQ, rawAns);
+
+          if (evalRes.isCorrect) correctCount++;
+          answersByNumber[q.no] = evalRes.studentText;
+          scoreMatrixByNumber[q.no] = evalRes.isCorrect ? 1 : 0;
+          reviewItems.push({
+            no: q.no,
+            kompetensi: q.kompetensi,
+            isCorrect: evalRes.isCorrect,
+            studentText: evalRes.studentText,
+            correctText: evalRes.correctText,
+            pembahasan: q.pembahasan
+          });
+        });
+
+        const finalScore = Math.round((correctCount / QUESTION_BANK.length) * 1000) / 10; // Skala 0-100 (1 desimal)
+        const predikat = getPredikat(finalScore);
+        const submittedAt = new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'medium' });
+
+        const record = {
+          nisn: session.nisn,
+          nama: session.nama,
+          sekolah: session.sekolah,
+          submittedAt,
+          durationSec: elapsedSec,
+          durationText,
+          correctCount,
+          totalQuestions: QUESTION_BANK.length,
+          finalScore,
+          predikat,
+          answersByNumber,
+          scoreMatrixByNumber
+        };
+
+        lastCompletedRecord = record;
+        upsertRekapRecord(record);
+        sendToGoogleSheetsIfConfigured(record);
+        showResultModal(record, reviewItems, isAutoSubmit);
+      }
+
+      function loadRekapList() {
+        try {
+          const raw = localStorage.getItem(REKAP_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveRekapList(list) {
+        try {
+          localStorage.setItem(REKAP_STORAGE_KEY, JSON.stringify(list));
+        } catch (e) { /* Abaikan */ }
+      }
+
+      function upsertRekapRecord(record) {
+        const list = loadRekapList();
+        const existingIdx = list.findIndex(item => item.nisn === record.nisn);
+        if (existingIdx >= 0) {
+          list[existingIdx] = record;
+        } else {
+          list.push(record);
+        }
+        saveRekapList(list);
+        populateSchoolDatalist();
+      }
+
+      function sendToGoogleSheetsIfConfigured(record) {
+        const url = localStorage.getItem(GAS_URL_STORAGE_KEY);
+        if (!url) return;
+        fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        }).catch(() => {});
+      }
+
+      function showResultModal(record, reviewItems, isAutoSubmit) {
+        document.getElementById('checkpoint-modal').classList.add('hidden');
+        document.getElementById('res-student-identity').textContent =
+          `${record.nama} (NISN: ${record.nisn}) • ${record.sekolah} ${isAutoSubmit ? '• [Auto-Submit Waktu Habis]' : ''}`;
+        document.getElementById('res-final-score').textContent = record.finalScore;
+        document.getElementById('res-correct-count').textContent = `${record.correctCount} / ${record.totalQuestions}`;
+        document.getElementById('res-grade').textContent = record.predikat;
+        document.getElementById('res-duration').textContent = record.durationText;
+
+        const reviewList = document.getElementById('res-review-list');
+        reviewList.innerHTML = reviewItems.map(item => `
+          <div class="p-3 rounded-xl border text-xs ${item.isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'}">
+            <div class="flex items-center justify-between font-extrabold mb-1">
+              <span>Soal #${item.no} • ${escapeHtml(item.kompetensi)}</span>
+              <span class="${item.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+                ${item.isCorrect ? '✓ Benar' : `✗ Salah (Jawab: ${item.studentText} | Kunci: ${item.correctText})`}
+              </span>
+            </div>
+            <p class="text-slate-600 leading-relaxed">${escapeHtml(item.pembahasan)}</p>
+          </div>
+        `).join('');
+
+        document.getElementById('result-modal').classList.remove('hidden');
+      }
+
+      /* =========================================================================
+         M. PANEL GURU & EKSPOR 1 FILE SPREADSHEET EXCEL (.XLSX)
+         ========================================================================= */
+      function renderTeacherTable() {
+        const list = loadRekapList();
+        document.getElementById('teacher-total-students').textContent = `${list.length} Siswa`;
+        const tbody = document.getElementById('teacher-rekap-tbody');
+
+        if (list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">Belum ada data peserta yang menyelesaikan ujian.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = list.map((r, i) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-bold text-slate-600">${i + 1}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${escapeHtml(r.nisn)}</td>
+            <td class="py-2.5 px-3 font-extrabold text-slate-900">${escapeHtml(r.nama)}</td>
+            <td class="py-2.5 px-3 text-slate-700">${escapeHtml(r.sekolah)}</td>
+            <td class="py-2.5 px-3 font-mono text-slate-600">${escapeHtml(r.durationText)}</td>
+            <td class="py-2.5 px-3 font-bold text-blue-700">${r.correctCount}/30</td>
+            <td class="py-2.5 px-3 font-extrabold text-emerald-700">${r.finalScore}</td>
+            <td class="py-2.5 px-3 text-[11px] text-slate-500">${escapeHtml(r.submittedAt)}</td>
+            <td class="py-2.5 px-3 text-center">
+              <button type="button" data-del-nisn="${escapeHtml(r.nisn)}" class="btn-del-row px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[11px]">Hapus</button>
+            </td>
+          </tr>
+        `).join('');
+
+        tbody.querySelectorAll('.btn-del-row').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetNisn = btn.dataset.delNisn;
+            const filtered = loadRekapList().filter(item => item.nisn !== targetNisn);
+            saveRekapList(filtered);
+            renderTeacherTable();
+            showToast('Data siswa dihapus dari rekap.', '🗑️');
+          });
+        });
+      }
+
+      function exportCollectiveSpreadsheet() {
+        const list = loadRekapList();
+        if (list.length === 0) {
+          showToast('Belum ada data siswa untuk diekspor ke Spreadsheet!', '⚠️');
+          return;
+        }
+
+        // Sheet 1: Rekap_Nilai_Siswa (Identitas + Nilai + Jawaban Soal_01 s.d. Soal_30)
+        const sheet1Rows = list.map((r, idx) => {
+          const row = {
+            'No': idx + 1,
+            'Waktu_Selesai': r.submittedAt,
+            'NISN': r.nisn,
+            'Nama_Siswa': r.nama,
+            'Nama_Sekolah': r.sekolah,
+            'Durasi_Pengerjaan': r.durationText,
+            'Skor_Benar': r.correctCount,
+            'Total_Soal': 30,
+            'Nilai_Akhir': r.finalScore,
+            'Predikat': r.predikat
+          };
+          for (let qNo = 1; qNo <= 30; qNo++) {
+            const colKey = `Soal_${String(qNo).padStart(2, '0')}`;
+            row[colKey] = (r.answersByNumber && r.answersByNumber[qNo]) || '-';
+          }
+          return row;
+        });
+
+        // Sheet 2: Matriks_Skor_Butir (1 = Benar, 0 = Salah + Persentase Ketuntasan)
+        const sheet2Rows = list.map((r, idx) => {
+          const row = {
+            'No': idx + 1,
+            'NISN': r.nisn,
+            'Nama_Siswa': r.nama,
+            'Nama_Sekolah': r.sekolah,
+            'Nilai_Akhir': r.finalScore
+          };
+          for (let qNo = 1; qNo <= 30; qNo++) {
+            const colKey = `Soal_${String(qNo).padStart(2, '0')}`;
+            row[colKey] = r.scoreMatrixByNumber ? (r.scoreMatrixByNumber[qNo] ?? 0) : 0;
+          }
+          return row;
+        });
+
+        // Tambahkan baris ringkasan Persentase Benar Kelas di Sheet 2
+        const summaryRow = {
+          'No': '',
+          'NISN': '',
+          'Nama_Siswa': 'PERSENTASE BENAR (%)',
+          'Nama_Sekolah': `${list.length} Peserta`,
+          'Nilai_Akhir': Math.round((list.reduce((s, r) => s + r.finalScore, 0) / list.length) * 10) / 10
+        };
+        for (let qNo = 1; qNo <= 30; qNo++) {
+          const colKey = `Soal_${String(qNo).padStart(2, '0')}`;
+          const totalCorrect = list.reduce((sum, r) => sum + ((r.scoreMatrixByNumber && r.scoreMatrixByNumber[qNo]) || 0), 0);
+          summaryRow[colKey] = `${Math.round((totalCorrect / list.length) * 100)}%`;
+        }
+        sheet2Rows.push(summaryRow);
+
+        // Sheet 3: Kunci_Jawaban_Soal
+        const sheet3Rows = QUESTION_BANK.map(q => {
+          const evalDefault = evaluateQuestion(q, null);
+          return {
+            'Nomor_Soal': q.no,
+            'Kategori': q.kategori,
+            'Jenis_Soal': q.jenis,
+            'Kompetensi': q.kompetensi,
+            'Kunci_Jawaban': evalDefault.correctText,
+            'Pembahasan': q.pembahasan
+          };
+        });
+
+        if (typeof XLSX !== 'undefined') {
+          const wb = XLSX.utils.book_new();
+          const ws1 = XLSX.utils.json_to_sheet(sheet1Rows);
+          const ws2 = XLSX.utils.json_to_sheet(sheet2Rows);
+          const ws3 = XLSX.utils.json_to_sheet(sheet3Rows);
+
+          XLSX.utils.book_append_sheet(wb, ws1, 'Rekap_Nilai_Siswa');
+          XLSX.utils.book_append_sheet(wb, ws2, 'Matriks_Skor_Butir');
+          XLSX.utils.book_append_sheet(wb, ws3, 'Kunci_Jawaban_Soal');
+
+          const dateStamp = new Date().toISOString().slice(0, 10);
+          XLSX.writeFile(wb, `Rekap_Kolektif_TKA_Matematika_SD_${dateStamp}.xlsx`);
+          showToast('File Excel (.xlsx) kolektif berhasil diunduh!', '📗');
+        } else {
+          // Fallback CSV jika CDN SheetJS offline
+          const headers = Object.keys(sheet1Rows[0]);
+          const csvLines = [headers.join(',')].concat(
+            sheet1Rows.map(r => headers.map(h => `"${String(r[h]).replace(/"/g, '""')}"`).join(','))
+          );
+          const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Rekap_Kolektif_TKA_Matematika_SD.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('File CSV kolektif berhasil diunduh!', '📄');
+        }
+      }
+
+      /* =========================================================================
+         N. HELPER UI & EVENT BINDINGS
+         ========================================================================= */
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg, icon = 'ℹ️') {
+        const box = document.getElementById('toast-box');
+        document.getElementById('toast-msg').textContent = msg;
+        document.getElementById('toast-icon').textContent = icon;
+        box.classList.remove('opacity-0', 'translate-y-3');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          box.classList.add('opacity-0', 'translate-y-3');
+        }, 3000);
+      }
+
+      let confirmCb = null;
+      function showConfirm(title, message, onOk) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-msg').textContent = message;
+        confirmCb = onOk;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+
+      function openTeacherAuthModal() {
+        document.getElementById('input-teacher-pin').value = '';
+        document.getElementById('pin-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('input-teacher-pin').focus(), 80);
+      }
+
+      function openTeacherPanel() {
+        document.getElementById('input-gas-url').value = localStorage.getItem(GAS_URL_STORAGE_KEY) || '';
+        renderTeacherTable();
+        document.getElementById('teacher-modal').classList.remove('hidden');
+      }
+
+      function openMobileDrawer() {
+        document.getElementById('sidebar-panel').classList.remove('-translate-x-full');
+        document.getElementById('drawer-backdrop').classList.remove('hidden');
+      }
+
+      function closeMobileDrawer() {
+        document.getElementById('sidebar-panel').classList.add('-translate-x-full');
+        document.getElementById('drawer-backdrop').classList.add('hidden');
+      }
+
+      function bindEvents() {
+        // Login Form & Avatar Selector
+        let selectedAvatar = '🧭';
+        document.querySelectorAll('.avatar-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.avatar-opt').forEach(b => {
+              b.className = 'avatar-opt flex flex-col items-center p-2 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition';
+            });
+            btn.className = 'avatar-opt selected flex flex-col items-center p-2 rounded-xl border-2 border-blue-600 bg-blue-50 transition';
+            selectedAvatar = btn.dataset.emoji;
+          });
+        });
+
+        // Isi Contoh Login Cepat
+        document.getElementById('btn-fill-sample').addEventListener('click', () => {
+          const randNum = Math.floor(1000 + Math.random() * 9000);
+          document.getElementById('login-nisn').value = `013456${randNum}`;
+          document.getElementById('login-nama').value = `Siswa Uji Coba ${randNum}`;
+          document.getElementById('login-sekolah').value = 'SDN 2 Menduran';
+          document.getElementById('nisn-error').classList.add('hidden');
+        });
+
+        // Validasi NISN hanya angka
+        document.getElementById('login-nisn').addEventListener('input', (e) => {
+          e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+        });
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nisn = document.getElementById('login-nisn').value.trim();
+          const nama = document.getElementById('login-nama').value.trim();
+          const sekolah = document.getElementById('login-sekolah').value.trim();
+
+          if (!/^\d{10}$/.test(nisn)) {
+            document.getElementById('nisn-error').classList.remove('hidden');
+            return;
+          }
+          document.getElementById('nisn-error').classList.add('hidden');
+          if (!nama || !sekolah) return;
+
+          startNewStudentSession(nisn, nama, sekolah, selectedAvatar);
+          showToast(`Selamat datang, ${nama}! 30 Checkpoint telah diacak untukmu.`, '🧭');
+        });
+
+        // Kontrol Peta Pan & Zoom
+        const mapContainer = document.getElementById('map-container');
+        const mapSvg = document.getElementById('map-svg');
+
+        mapContainer.addEventListener('mousedown', (e) => {
+          if (e.target.closest('button')) return;
+          view.isDragging = true;
+          view.startX = e.clientX;
+          view.startY = e.clientY;
+          mapContainer.classList.add('map-grabbing');
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (!view.isDragging) return;
+          const rect = mapSvg.getBoundingClientRect();
+          const factor = 1600 / Math.max(rect.width, 1);
+          view.x += (e.clientX - view.startX) * factor;
+          view.y += (e.clientY - view.startY) * factor;
+          view.startX = e.clientX;
+          view.startY = e.clientY;
+          applyMapTransform();
+        });
+        window.addEventListener('mouseup', () => {
+          view.isDragging = false;
+          mapContainer.classList.remove('map-grabbing');
+        });
+
+        mapContainer.addEventListener('touchstart', (e) => {
+          if (e.target.closest('button') || e.touches.length !== 1) return;
+          view.isDragging = true;
+          view.startX = e.touches[0].clientX;
+          view.startY = e.touches[0].clientY;
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+          if (!view.isDragging || e.touches.length !== 1) return;
+          const rect = mapSvg.getBoundingClientRect();
+          const factor = 1600 / Math.max(rect.width, 1);
+          view.x += (e.touches[0].clientX - view.startX) * factor;
+          view.y += (e.touches[0].clientY - view.startY) * factor;
+          view.startX = e.touches[0].clientX;
+          view.startY = e.touches[0].clientY;
+          applyMapTransform();
+        }, { passive: true });
+        window.addEventListener('touchend', () => { view.isDragging = false; });
+
+        function zoomMap(factor) {
+          const next = Math.max(view.minScale, Math.min(view.maxScale, view.scale * factor));
+          const ratio = next / view.scale;
+          view.x = 800 - (800 - view.x) * ratio;
+          view.y = 550 - (550 - view.y) * ratio;
+          view.scale = next;
+          applyMapTransform();
+        }
+
+        document.getElementById('btn-zoom-in').addEventListener('click', () => zoomMap(1.22));
+        document.getElementById('btn-zoom-out').addEventListener('click', () => zoomMap(0.82));
+        document.getElementById('btn-zoom-reset').addEventListener('click', resetMapView);
+        document.getElementById('btn-focus-avatar').addEventListener('click', () => {
+          const cur = trailCheckpoints[session.currentIndex] || trailCheckpoints[0];
+          if (cur) focusOnPoint(cur.x, cur.y, 1.05);
+        });
+
+        // Filter Zona Sidebar
+        document.querySelectorAll('.zone-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            zoneFilter = tab.dataset.zoneFilter;
+            document.querySelectorAll('.zone-tab').forEach(t => {
+              t.className = 'zone-tab px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 flex-shrink-0';
+            });
+            tab.className = 'zone-tab px-2.5 py-1 rounded-lg bg-blue-600 text-white flex-shrink-0';
+            renderSidebar();
+          });
+        });
+
+        // Tombol CTA & Drawer
+        document.getElementById('btn-open-active').addEventListener('click', () => {
+          if (countAnsweredCheckpoints() >= trailCheckpoints.length) {
+            showConfirm('Kumpulkan Ujian?', 'Semua 30 checkpoint sudah terjawab. Kumpulkan jawaban sekarang?', () => finalizeAndSubmitExam(false));
+          } else {
+            const cur = trailCheckpoints[session.currentIndex];
+            if (cur) {
+              focusOnPoint(cur.x, cur.y, 1.05);
+              openCheckpointModal(session.currentIndex);
+            }
+          }
+        });
+
+        document.getElementById('btn-toggle-drawer').addEventListener('click', openMobileDrawer);
+        document.getElementById('btn-close-drawer').addEventListener('click', closeMobileDrawer);
+        document.getElementById('drawer-backdrop').addEventListener('click', closeMobileDrawer);
+
+        // Modal Checkpoint Controls
+        document.getElementById('btn-close-cp-modal').addEventListener('click', () => {
+          document.getElementById('checkpoint-modal').classList.add('hidden');
+        });
+        document.getElementById('btn-prev-cp-modal').addEventListener('click', () => {
+          if (activeModalCpIdx > 0) openCheckpointModal(activeModalCpIdx - 1);
+        });
+        document.getElementById('btn-save-advance').addEventListener('click', handleSaveAndAdvance);
+
+        // Tombol Kumpulkan Ujian di Header
+        document.getElementById('btn-finish-exam-top').addEventListener('click', () => {
+          const answered = countAnsweredCheckpoints();
+          const msg = answered < 30
+            ? `Baru ${answered} dari 30 checkpoint yang terjawab. Soal yang belum dijawab akan bernilai 0. Yakin tetap mengumpulkan?`
+            : 'Seluruh 30 checkpoint sudah dijawab. Kumpulkan ujian dan lihat nilai akhir sekarang?';
+          showConfirm('Kumpulkan Jawaban Ujian?', msg, () => finalizeAndSubmitExam(false));
+        });
+
+        // Hasil Siswa: Unduh Bukti JSON & Siswa Berikutnya
+        document.getElementById('btn-download-student-json').addEventListener('click', () => {
+          if (!lastCompletedRecord) return;
+          const blob = new Blob([JSON.stringify(lastCompletedRecord, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Hasil_TKA_${lastCompletedRecord.nisn}_${lastCompletedRecord.nama.replace(/\s+/g, '_')}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('File bukti hasil (.json) berhasil diunduh!', '📥');
+        });
+
+        document.getElementById('btn-new-student-login').addEventListener('click', () => {
+          document.getElementById('result-modal').classList.add('hidden');
+          document.getElementById('game-header').classList.add('hidden');
+          document.getElementById('game-workspace').classList.add('hidden');
+          document.getElementById('login-nisn').value = '';
+          document.getElementById('login-nama').value = '';
+          document.getElementById('resume-session-box').classList.add('hidden');
+          document.getElementById('login-screen').classList.remove('hidden');
+        });
+
+        // Panel Guru & PIN
+        document.getElementById('btn-open-teacher-from-login').addEventListener('click', openTeacherAuthModal);
+        document.getElementById('btn-open-teacher-hud').addEventListener('click', openTeacherAuthModal);
+        document.getElementById('btn-open-teacher-from-result').addEventListener('click', openTeacherAuthModal);
+
+        document.getElementById('btn-cancel-pin').addEventListener('click', () => {
+          document.getElementById('pin-modal').classList.add('hidden');
+        });
+        document.getElementById('btn-submit-pin').addEventListener('click', () => {
+          const pin = document.getElementById('input-teacher-pin').value.trim();
+          if (pin === TEACHER_PIN) {
+            document.getElementById('pin-modal').classList.add('hidden');
+            openTeacherPanel();
+          } else {
+            showToast('PIN Guru salah! (Default: 1234)', '❌');
+          }
+        });
+        document.getElementById('input-teacher-pin').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') document.getElementById('btn-submit-pin').click();
+        });
+
+        document.getElementById('btn-close-teacher-modal').addEventListener('click', () => {
+          document.getElementById('teacher-modal').classList.add('hidden');
+        });
+
+        // Ekspor Spreadsheet Excel (.xlsx)
+        document.getElementById('btn-export-excel').addEventListener('click', exportCollectiveSpreadsheet);
+
+        // Gabung Banyak File JSON Siswa
+        document.getElementById('btn-merge-json-files').addEventListener('click', () => {
+          document.getElementById('input-merge-json').click();
+        });
+        document.getElementById('input-merge-json').addEventListener('change', async (e) => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          let added = 0;
+          for (const file of files) {
+            try {
+              const text = await file.text();
+              const obj = JSON.parse(text);
+              if (obj && obj.nisn && obj.nama && obj.answersByNumber) {
+                upsertRekapRecord(obj);
+                added++;
+              }
+            } catch (err) { /* Lewati file tidak valid */ }
+          }
+          renderTeacherTable();
+          showToast(`${added} file hasil siswa berhasil digabungkan ke rekap!`, '📂');
+          e.target.value = '';
+        });
+
+        // Kosongkan Rekap
+        document.getElementById('btn-clear-rekap').addEventListener('click', () => {
+          showConfirm('Kosongkan Semua Rekap?', 'Seluruh data nilai siswa yang tersimpan di browser ini akan dihapus permanen.', () => {
+            saveRekapList([]);
+            renderTeacherTable();
+            showToast('Data rekap kolektif telah dikosongkan.', '🗑️');
+          });
+        });
+
+        // Google Apps Script Webhook
+        document.getElementById('btn-save-gas-url').addEventListener('click', () => {
+          const url = document.getElementById('input-gas-url').value.trim();
+          localStorage.setItem(GAS_URL_STORAGE_KEY, url);
+          showToast(url ? 'URL Google Spreadsheet berhasil disimpan!' : 'URL Webhook dihapus.', '☁️');
+        });
+        document.getElementById('btn-toggle-gas-guide').addEventListener('click', () => {
+          document.getElementById('gas-guide-box').classList.toggle('hidden');
+        });
+
+        // Konfirmasi Modal
+        document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+          document.getElementById('confirm-modal').classList.add('hidden');
+          confirmCb = null;
+        });
+        document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+          document.getElementById('confirm-modal').classList.add('hidden');
+          if (confirmCb) confirmCb();
+          confirmCb = null;
+        });
+      }
+
+      window.addEventListener('load', initApp);
+    })();
+  </script>
+</body>
+</html>
+
+
+nanti mau saya uload di github
