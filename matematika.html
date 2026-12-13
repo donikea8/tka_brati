@@ -921,7 +921,6 @@
       <!-- PIN Gate -->
       <div id="teacherPinGate" style="padding:32px 24px; text-align:center;">
         <h3 style="font-size:18px; font-weight:800; margin-bottom:8px;">Masukkan PIN Guru</h3>
-        <p style="font-size:13px; color:#64748b; margin-bottom:16px;">PIN default: <b>1234</b></p>
         <input type="password" id="teacherPinInput" maxlength="10" placeholder="••••"
                style="padding:11px 16px; border:2px solid #cbd5e1; border-radius:12px; font-size:18px; text-align:center; width:180px; margin-bottom:14px;" />
         <br />
@@ -2543,7 +2542,7 @@
     function unlockTeacherPanel() {
       const pin = document.getElementById("teacherPinInput").value.trim();
       if (pin !== TEACHER_PIN) {
-        alert("PIN Guru salah! (Default: 1234)");
+        alert("PIN Guru salah!;
         return;
       }
       document.getElementById("teacherPinGate").style.display = "none";
