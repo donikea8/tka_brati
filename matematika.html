@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>EduTrail TKA Matematika SD — Kepulauan Tangga Satuan & Spiral Bilangan</title>
+  <title>TKA Matematika — Korwilcam Brati | Dinas Pendidikan Kabupaten Grobogan</title>
   <!-- SheetJS (XLSX) untuk ekspor kolektif 1 file Excel (.xlsx) di Panel Guru -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
@@ -62,6 +62,39 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
+    .inst-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .inst-logo {
+      width: 58px;
+      height: 68px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.16));
+    }
+    .inst-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .inst-main-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--slate-900);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+    .inst-sub-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0369a1;
+      line-height: 1.35;
+    }
     .brand-badge {
       display: inline-flex; align-items: center; gap: 8px;
       background: linear-gradient(135deg, #e0f2fe, #d1fae5);
@@ -464,8 +497,20 @@
   <!-- ==================== 1. HALAMAN LOGIN PESERTA ==================== -->
   <div id="loginScreen">
     <div class="login-card">
-      <div class="brand-badge">🧭 PETUALANGAN MATEMATIKA • TKA SD</div>
-      <h1 class="login-title">Kepulauan Tangga Satuan & Spiral Bilangan</h1>
+      <div class="inst-header">
+        <img
+          class="inst-logo"
+          src="https://upload.wikimedia.org/wikipedia/commons/6/6b/Coat_of_arms_of_Grobogan_Regency.svg"
+          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://upload.wikimedia.org/wikipedia/commons/f/f8/Lambang_Grobogan.png';}"
+          alt="Logo Kabupaten Grobogan"
+        />
+        <div class="inst-text">
+          <h1 class="inst-main-title">TKA Matematika</h1>
+          <div class="inst-sub-title">Korwilcam Brati - Dinas Pendidikan Kabupaten Grobogan</div>
+        </div>
+      </div>
+
+      <div class="brand-badge">🧭 KEPULAUAN TANGGA SATUAN & SPIRAL BILANGAN</div>
       <p class="login-subtitle">
         Taklukkan 30 checkpoint tantangan matematika melintasi 5 gugus pulau! Urutan soal setiap peserta diacak otomatis berdasarkan identitas login.
       </p>
@@ -491,11 +536,16 @@
           <label for="inputSchool">Nama Sekolah</label>
           <input type="text" id="inputSchool" list="schoolSuggestions" placeholder="Contoh: SDN 2 Menduran" required />
           <datalist id="schoolSuggestions">
-            <option value="SDN 1 Purwodadi"></option>
+            <option value="SDN 1 Kronggen"></option>
+            <option value="SDN 1 Tirem"></option>
+            <option value="SDN 1 Karangsari"></option>
+            <option value="SDN 1 Temon"></option>
+            <option value="SDN 1 Jangkungharjo"></option>
+            <option value="SDN 1 Katekan"></option>
+            <option value="SDN 1 Lemahputih"></option>
             <option value="SDN 2 Menduran"></option>
-            <option value="SDN 1 Godong"></option>
-            <option value="SDN 1 Brati"></option>
-            <option value="SDN 1 Toroh"></option>
+            <option value="SDN 1 Tegalsumur"></option>
+            <option value="SDN 1 Jerukgulung"></option>
           </datalist>
         </div>
         <button type="submit" class="btn-primary">
@@ -2341,6 +2391,7 @@
       const predicate = getPredicate(score);
 
       const record = {
+        sheetName: "Rekap_Mat",
         submittedAt: new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "medium" }),
         nisn: session.nisn,
         name: session.name,
@@ -2585,6 +2636,7 @@
         dummyAnswers[String(q.id)] = { userAnswer: formatKey(q), correctAnswer: formatKey(q), isCorrect: true };
       });
       const sample = {
+        sheetName: "Rekap_Mat",
         submittedAt: new Date().toLocaleString("id-ID"),
         nisn: "0000000000",
         name: "TES KONEKSI GURU",
@@ -2602,7 +2654,7 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(sample)
         });
-        st.textContent = "✅ Permintaan terkirim! Silakan cek tab Rekap_Nilai di Google Spreadsheet Anda.";
+        st.textContent = "✅ Permintaan terkirim! Silakan cek tab Rekap_Mat di Google Spreadsheet Anda.";
       } catch (e) {
         st.textContent = "❌ Gagal menghubungi URL: " + e.message;
       }
